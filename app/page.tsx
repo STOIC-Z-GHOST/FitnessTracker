@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import GuidedWorkout, { PlayerExercise } from './GuidedWorkout';
 import AwayNotice, { DailyReport } from './AwayNotice';
-import ChalkPushup from './ChalkPushup';
+import StencilAthlete from './StencilAthlete';
 import AchievementsView, { AchievementPreview } from './AchievementsView';
 import AchievementToast, { ToastItem } from './AchievementToast';
 import { dayXp, levelProgress, rankIndex, rankName, rankColor, rankProgress, RANKS, fmtXp } from './xp';
@@ -782,7 +782,7 @@ export default function FullFitnessTracker() {
             </div>
 
             <div className="flex-1 flex items-center justify-center px-2">
-              <ChalkPushup />
+              <StencilAthlete />
             </div>
 
             <div className="mb-6 space-y-6">
