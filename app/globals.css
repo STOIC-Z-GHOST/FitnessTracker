@@ -1,74 +1,153 @@
 @import "tailwindcss";
 
 /*
-  MyFit look: poured concrete, chalk and one stencil-paint orange.
-  The colour scales below replace Tailwind's gray, rose, purple, yellow and amber,
-  so every existing class (bg-gray-900, text-rose-400 ...) picks up the new palette.
-  gray   = concrete        rose = stencil orange
-  purple = chalk (tan)     yellow, amber = chalk (white)
+  MyFit look: light concrete and chalk, stencil-paint orange, dark ink for text.
+  The colour scales below replace Tailwind's own, so the existing classes pick them up.
+  The gray and stone scales run light-to-dark in reverse: gray-900 is the cream page,
+  gray-800 is a white card, gray-300 is body text. "white" is the ink colour, so text-white
+  is dark text, and bg-white/10 is a light darkening on hover.
 */
 @theme {
-  --color-gray-50: #f5f4f2;
-  --color-gray-100: #e8e6e3;
-  --color-gray-200: #d3d0cb;
-  --color-gray-300: #b3afa8;
-  --color-gray-400: #8e8a84;
-  --color-gray-500: #7a7771;
-  --color-gray-600: #4d4b47;
-  --color-gray-700: #3a3835;
-  --color-gray-800: #2a2927;
-  --color-gray-900: #1d1c1a;
-  --color-gray-950: #121110;
-  --color-rose-50: #fdf1ec;
-  --color-rose-100: #fbdfd4;
-  --color-rose-200: #f6bfa9;
-  --color-rose-300: #f0a083;
-  --color-rose-400: #ea7a58;
+  --color-white: #26231f;
+  --color-black: #26231f;
+  --color-gray-50: #1a1815;
+  --color-gray-100: #26231f;
+  --color-gray-200: #38342d;
+  --color-gray-300: #4f4a41;
+  --color-gray-400: #6f695d;
+  --color-gray-500: #8a8374;
+  --color-gray-600: #cfc6b2;
+  --color-gray-700: #ddd5c4;
+  --color-gray-800: #fffdf8;
+  --color-gray-900: #f4efe4;
+  --color-gray-950: #e9e2d1;
+  --color-stone-50: #1a1815;
+  --color-stone-100: #26231f;
+  --color-stone-200: #38342d;
+  --color-stone-300: #4f4a41;
+  --color-stone-400: #6f695d;
+  --color-stone-500: #8a8374;
+  --color-stone-600: #cfc6b2;
+  --color-stone-700: #ddd5c4;
+  --color-stone-800: #fffdf8;
+  --color-stone-900: #f4efe4;
+  --color-stone-950: #e9e2d1;
+  --color-purple-50: #211d17;
+  --color-purple-100: #352f25;
+  --color-purple-200: #4d4535;
+  --color-purple-300: #6b6049;
+  --color-purple-400: #8a7d5f;
+  --color-purple-500: #a99a77;
+  --color-purple-600: #c4b38f;
+  --color-purple-700: #d6c8a8;
+  --color-purple-800: #e4dac3;
+  --color-purple-900: #f1ebdd;
+  --color-purple-950: #faf7f1;
+  --color-yellow-50: #25231f;
+  --color-yellow-100: #413d36;
+  --color-yellow-200: #5d584d;
+  --color-yellow-300: #7f786a;
+  --color-yellow-400: #9a9280;
+  --color-yellow-500: #b3ab98;
+  --color-yellow-600: #cfc8b4;
+  --color-yellow-700: #e1dccb;
+  --color-yellow-800: #eeeade;
+  --color-yellow-900: #f4f1e7;
+  --color-yellow-950: #faf8f2;
+  --color-amber-50: #25231f;
+  --color-amber-100: #413d36;
+  --color-amber-200: #5d584d;
+  --color-amber-300: #7f786a;
+  --color-amber-400: #9a9280;
+  --color-amber-500: #b3ab98;
+  --color-amber-600: #cfc8b4;
+  --color-amber-700: #e1dccb;
+  --color-amber-800: #eeeade;
+  --color-amber-900: #f4f1e7;
+  --color-amber-950: #faf8f2;
+  --color-rose-50: #3a150b;
+  --color-rose-100: #5a2211;
+  --color-rose-200: #7d2c16;
+  --color-rose-300: #e0603a;
+  --color-rose-400: #d84d22;
   --color-rose-500: #e4572e;
   --color-rose-600: #c94722;
   --color-rose-700: #a3381b;
-  --color-rose-800: #7d2c16;
-  --color-rose-900: #5a2211;
-  --color-rose-950: #3a150b;
-  --color-purple-50: #faf7f1;
-  --color-purple-100: #f1ebdd;
-  --color-purple-200: #e4dac3;
-  --color-purple-300: #d6c8a8;
-  --color-purple-400: #c4b38f;
-  --color-purple-500: #a99a77;
-  --color-purple-600: #8a7d5f;
-  --color-purple-700: #6b6049;
-  --color-purple-800: #4d4535;
-  --color-purple-900: #352f25;
-  --color-purple-950: #211d17;
-  --color-yellow-50: #f8f6f0;
-  --color-yellow-100: #f1eee4;
-  --color-yellow-200: #e4dfd0;
-  --color-yellow-300: #d9d3c1;
-  --color-yellow-400: #cfc8b4;
-  --color-yellow-500: #c1b9a3;
-  --color-yellow-600: #a29a86;
-  --color-yellow-700: #7f786a;
-  --color-yellow-800: #5d584d;
-  --color-yellow-900: #413d36;
-  --color-yellow-950: #25231f;
-  --color-amber-50: #f8f6f0;
-  --color-amber-100: #f1eee4;
-  --color-amber-200: #e4dfd0;
-  --color-amber-300: #d9d3c1;
-  --color-amber-400: #cfc8b4;
-  --color-amber-500: #c1b9a3;
-  --color-amber-600: #a29a86;
-  --color-amber-700: #7f786a;
-  --color-amber-800: #5d584d;
-  --color-amber-900: #413d36;
-  --color-amber-950: #25231f;
+  --color-rose-800: #f3c9b8;
+  --color-rose-900: #f3c9b8;
+  --color-rose-950: #f9ddd1;
+  --color-emerald-50: #0b3a2a;
+  --color-emerald-100: #0e5039;
+  --color-emerald-200: #0e6e4d;
+  --color-emerald-300: #2aa57a;
+  --color-emerald-400: #1f9d6b;
+  --color-emerald-500: #12815a;
+  --color-emerald-600: #0e6e4d;
+  --color-emerald-700: #0b5a40;
+  --color-emerald-800: #c5e6d8;
+  --color-emerald-900: #c5e6d8;
+  --color-emerald-950: #d9efe5;
+  --color-sky-50: #0d3350;
+  --color-sky-100: #12486f;
+  --color-sky-200: #185d8b;
+  --color-sky-300: #3b8fc0;
+  --color-sky-400: #2f86b8;
+  --color-sky-500: #23709d;
+  --color-sky-600: #185d8b;
+  --color-sky-700: #12486f;
+  --color-sky-800: #c9e1ef;
+  --color-sky-900: #c9e1ef;
+  --color-sky-950: #dcecf5;
+  --color-cyan-50: #0c3a44;
+  --color-cyan-100: #10505d;
+  --color-cyan-200: #17707f;
+  --color-cyan-300: #35a0b4;
+  --color-cyan-400: #2a8fa3;
+  --color-cyan-500: #1f7a8c;
+  --color-cyan-600: #17707f;
+  --color-cyan-700: #10505d;
+  --color-cyan-800: #c4e3ea;
+  --color-cyan-900: #c4e3ea;
+  --color-cyan-950: #d9eef2;
+  --color-blue-50: #12274a;
+  --color-blue-100: #1b3a6b;
+  --color-blue-200: #27508f;
+  --color-blue-300: #5b86c4;
+  --color-blue-400: #4a76b8;
+  --color-blue-500: #3a62a0;
+  --color-blue-600: #27508f;
+  --color-blue-700: #1b3a6b;
+  --color-blue-800: #cbd8ec;
+  --color-blue-900: #cbd8ec;
+  --color-blue-950: #dde6f3;
+  --color-red-50: #4a1510;
+  --color-red-100: #6b1f17;
+  --color-red-200: #8f2b20;
+  --color-red-300: #e07a6c;
+  --color-red-400: #d44a3a;
+  --color-red-500: #c03828;
+  --color-red-600: #a02c1d;
+  --color-red-700: #8f2b20;
+  --color-red-800: #f1c6bd;
+  --color-red-900: #f1c6bd;
+  --color-red-950: #f8dcd6;
+  --color-orange-50: #4a2208;
+  --color-orange-100: #6b330c;
+  --color-orange-200: #8f4410;
+  --color-orange-300: #e8873a;
+  --color-orange-400: #e0701f;
+  --color-orange-500: #d0600f;
+  --color-orange-600: #b4500b;
+  --color-orange-700: #8f4410;
+  --color-orange-800: #f2cfae;
+  --color-orange-900: #f2cfae;
+  --color-orange-950: #f9e1cc;
 }
 
 :root {
-  --background: #151413;
-  --foreground: #e8e6e3;
-  color-scheme: dark;
+  --background: #ebe5d6;
+  --foreground: #26231f;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -95,7 +174,7 @@ h1, h2, h3 {
 
 /* Concrete: a faint grain over the flat colour. */
 .concrete {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.07'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.13  0 0 0 0 0.1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.07'/></svg>");
   background-size: 220px 220px;
 }
 

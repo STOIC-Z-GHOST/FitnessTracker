@@ -16,9 +16,9 @@ export default function AchievementToast({ toast, onDone }: { toast: ToastItem |
   if (!toast) return null;
   return (
     <div key={toast.key} className="absolute top-4 inset-x-4 z-[80] animate-fade pointer-events-none" role="status" aria-live="polite">
-      <div className="rounded-md bg-stone-100 text-stone-900 px-4 py-2.5 flex items-baseline justify-between gap-3">
+      <div className="rounded-md bg-rose-500 text-white px-4 py-2.5 flex items-baseline justify-between gap-3">
         <p className="text-sm font-bold truncate">{toast.title}</p>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 shrink-0">Achievement</p>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-white/70 shrink-0">Achievement</p>
       </div>
     </div>
   );

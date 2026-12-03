@@ -30,7 +30,7 @@ export default function AwayNotice({ report, onClose }: { report: DailyReport; o
             </div>
           )}
         </div>
-        <button onClick={onClose} className="mt-5 w-full bg-stone-100 text-stone-900 font-bold py-3 rounded-lg active:scale-[0.98] transition-transform">OK</button>
+        <button onClick={onClose} className="mt-5 w-full bg-rose-500 text-white font-bold py-3 rounded-lg active:scale-[0.98] transition-transform">OK</button>
       </div>
     </div>
   );

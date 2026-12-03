@@ -776,7 +776,7 @@ export default function FullFitnessTracker() {
           <div className="absolute inset-0 flex flex-col px-8 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] z-30 concrete overflow-y-auto">
             <div className="text-center shrink-0">
               <img src="/logo/myfit-symbol.svg" alt="" className="mx-auto h-20 w-auto" />
-              <h1 className="text-5xl mt-3 text-stone-100">MyFit</h1>
+              <h1 className="text-5xl mt-3">MyFit</h1>
               <p className="text-sm text-gray-400 mt-1">Bodyweight workout tracker</p>
             </div>
 
@@ -787,7 +787,7 @@ export default function FullFitnessTracker() {
 
             <div className="shrink-0 space-y-5">
               <p className="text-sm text-gray-300 leading-relaxed">Log your push-ups and planks, keep a streak going and watch the numbers climb. Everything is saved on this device.</p>
-              <button onClick={() => setCurrentView('login')} className="w-full bg-stone-100 hover:bg-white text-stone-900 font-bold py-4 rounded-lg transition-colors active:scale-[0.98]">
+              <button onClick={() => setCurrentView('login')} className="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-4 rounded-lg transition-colors active:scale-[0.98]">
                 Get started
               </button>
             </div>
@@ -1021,7 +1021,7 @@ export default function FullFitnessTracker() {
                       </div>
                       <div className="relative w-24 h-24">
                         <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#6b665f" strokeWidth="3" />
+                          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#d3cab7" strokeWidth="3" />
                           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e4572e" strokeWidth="3" strokeDasharray={`${dailyTargetPct}, 100`} style={{ transition: 'stroke-dasharray 0.6s ease-out' }} strokeLinecap="round" />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -1102,7 +1102,7 @@ export default function FullFitnessTracker() {
                           <span className={`text-[10px] font-bold ${selectedDay === day.iso ? 'text-rose-400' : 'text-gray-500'}`}>{label}</span>
                           <div className={`relative w-8 h-8 rounded-full transition-all ${selectedDay === day.iso ? 'ring-2 ring-rose-500 ring-offset-2 ring-offset-gray-900' : ''}`}>
                             <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                              <circle cx="18" cy="18" r="16" fill="none" stroke="#6b665f" strokeWidth="4" />
+                              <circle cx="18" cy="18" r="16" fill="none" stroke="#d3cab7" strokeWidth="4" />
                               <circle cx="18" cy="18" r="16" fill="none" stroke={ringColor} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${Math.min(100, day.power)}, 100`} />
                             </svg>
                           </div>
@@ -1159,12 +1159,12 @@ export default function FullFitnessTracker() {
                       <div className="flex items-center justify-center mb-5">
                         <div className="relative w-36 h-36">
                           <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                            <circle cx="18" cy="18" r="15" fill="none" stroke="#6b665f" strokeWidth="3.2" />
-                            <circle cx="18" cy="18" r="10.8" fill="none" stroke="#6b665f" strokeWidth="3.2" />
-                            <circle cx="18" cy="18" r="6.6" fill="none" stroke="#6b665f" strokeWidth="3.2" />
+                            <circle cx="18" cy="18" r="15" fill="none" stroke="#d3cab7" strokeWidth="3.2" />
+                            <circle cx="18" cy="18" r="10.8" fill="none" stroke="#d3cab7" strokeWidth="3.2" />
+                            <circle cx="18" cy="18" r="6.6" fill="none" stroke="#d3cab7" strokeWidth="3.2" />
                             <RingStat pct={selectedInfo.power} radius={15} color="#e4572e" />
-                            <RingStat pct={selectedInfo.time} radius={10.8} color="#34d399" />
-                            <RingStat pct={selectedInfo.discipline} radius={6.6} color="#38bdf8" />
+                            <RingStat pct={selectedInfo.time} radius={10.8} color="#1f9d6b" />
+                            <RingStat pct={selectedInfo.discipline} radius={6.6} color="#2f86b8" />
                           </svg>
                         </div>
                       </div>
@@ -1289,7 +1289,7 @@ export default function FullFitnessTracker() {
                             {isExpanded && (
                               <div className="px-4 pb-4 pt-2 border-t border-gray-700/50 bg-gray-800/40 space-y-5">
                                 
-                                <div className="relative w-full aspect-video bg-[#0a0a0a] rounded-xl overflow-hidden border border-gray-700 flex items-center justify-center mt-2 group" style={{ containerType: 'inline-size' }}>
+                                <div className="relative w-full aspect-video bg-gray-800 rounded-xl overflow-hidden border border-gray-700 flex items-center justify-center mt-2 group" style={{ containerType: 'inline-size' }}>
                                   {workout.video ? (
                                   <video
                                     key={workout.video}
@@ -1314,12 +1314,12 @@ export default function FullFitnessTracker() {
                                     style={{
                                       left: '4%', top: '1.5%', width: '27%', height: '15.5%',
                                       borderRadius: '2.4cqw', gap: '1cqw',
-                                      background: '#1c1a18',
+                                      background: '#f4efe4',
                                       boxShadow: '0 0 0 0.4cqw #e4572e',
                                     }}
                                   >
                                     <svg viewBox="0 0 24 24" style={{ width: '4.4cqw', height: '4.4cqw'}} aria-hidden="true">
-                                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#e7e0d0" />
+                                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#e4572e" />
                                     </svg>
                                     <span className="font-black italic tracking-tight" style={{ fontSize: '4.8cqw', lineHeight: 1 }}>
                                       <span className="text-white">MY</span>
@@ -1458,7 +1458,7 @@ export default function FullFitnessTracker() {
                           >
                             <div className="flex items-center space-x-4">
                               <span className={`text-sm font-mono font-black w-5 text-center ${
-                                entry.rank === 1 ? 'text-yellow-400 text-base' : entry.rank === 2 ? 'text-gray-300' : entry.rank === 3 ? 'text-amber-600' : 'text-gray-500'
+                                entry.rank === 1 ? 'text-rose-500 text-base' : entry.rank === 2 ? 'text-gray-300' : entry.rank === 3 ? 'text-gray-400' : 'text-gray-500'
                               }`}>
                                 {entry.rank > 0 ? `#${entry.rank}` : '—'}
                               </span>
@@ -1496,12 +1496,12 @@ export default function FullFitnessTracker() {
                                   <div className="flex items-center justify-center gap-6">
                                     <div className="relative w-20 h-20 shrink-0">
                                       <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#6b665f" strokeWidth="3" />
-                                        <circle cx="18" cy="18" r="10.8" fill="none" stroke="#6b665f" strokeWidth="3" />
-                                        <circle cx="18" cy="18" r="6.6" fill="none" stroke="#6b665f" strokeWidth="3" />
+                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#d3cab7" strokeWidth="3" />
+                                        <circle cx="18" cy="18" r="10.8" fill="none" stroke="#d3cab7" strokeWidth="3" />
+                                        <circle cx="18" cy="18" r="6.6" fill="none" stroke="#d3cab7" strokeWidth="3" />
                                         <RingStat pct={dPower} radius={15} color="#e4572e" />
-                                        <RingStat pct={dTime} radius={10.8} color="#34d399" />
-                                        <RingStat pct={dDiscipline} radius={6.6} color="#38bdf8" />
+                                        <RingStat pct={dTime} radius={10.8} color="#1f9d6b" />
+                                        <RingStat pct={dDiscipline} radius={6.6} color="#2f86b8" />
                                       </svg>
                                     </div>
                                     <div className="space-y-1.5">
@@ -1516,7 +1516,7 @@ export default function FullFitnessTracker() {
                                     {dWeek.map((val: number, i: number) => (
                                       <div key={i} className="w-6 h-6">
                                         <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                                          <circle cx="18" cy="18" r="16" fill="none" stroke="#6b665f" strokeWidth="4" />
+                                          <circle cx="18" cy="18" r="16" fill="none" stroke="#d3cab7" strokeWidth="4" />
                                           <circle cx="18" cy="18" r="16" fill="none" stroke="#e4572e" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${val}, 100`} />
                                         </svg>
                                       </div>
@@ -1607,7 +1607,7 @@ export default function FullFitnessTracker() {
                                 disabled={currency < price}
                                 className={`text-xs px-4 py-2 rounded-xl font-black shadow transition-all ${
                                   currency >= price 
-                                    ? 'bg-stone-100 text-stone-900 hover:bg-white active:scale-95' 
+                                    ? 'bg-rose-500 text-white hover:bg-rose-600 active:scale-95' 
                                     : 'bg-gray-800 text-gray-600 cursor-not-allowed border border-gray-800'
                                 }`}
                               >

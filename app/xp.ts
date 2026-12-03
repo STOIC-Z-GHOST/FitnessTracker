@@ -36,12 +36,12 @@ export const levelProgress = (xp: number): LevelInfo => {
 
 // Rank names come from park-workout talk. Colours are paint on a wall, not jewels.
 export const RANKS = [
-  { name: 'Rookie',     min: 0,     color: '#a8a29e' },
-  { name: 'Regular',    min: 2500,  color: '#d6d3d1' },
-  { name: 'Park Local', min: 8000,  color: '#8fb3c9' },
-  { name: 'Bar Rat',    min: 20000, color: '#d98a5f' },
-  { name: 'Veteran',    min: 40000, color: '#e4572e' },
-  { name: 'Lifer',      min: 70000, color: '#f5f5f4' },
+  { name: 'Rookie',     min: 0,     color: '#8a8374' },
+  { name: 'Regular',    min: 2500,  color: '#5f6b4f' },
+  { name: 'Park Local', min: 8000,  color: '#3f7396' },
+  { name: 'Bar Rat',    min: 20000, color: '#b8683f' },
+  { name: 'Veteran',    min: 40000, color: '#c4411b' },
+  { name: 'Lifer',      min: 70000, color: '#26231f' },
 ] as const;
 
 // -1 = unranked (no XP this season yet)

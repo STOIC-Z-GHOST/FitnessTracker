@@ -37,7 +37,7 @@ function VideoBadge() {
       style={{
         left: '4%', top: '1.5%', width: '27%', height: '15.5%',
         borderRadius: '2.4cqw', gap: '1cqw',
-        background: '#1c1a18',
+        background: '#f4efe4',
         boxShadow: '0 0 0 0.4cqw #e4572e',
       }}
     >
@@ -72,7 +72,7 @@ function Ring({ pct, children }: { pct: number; children: React.ReactNode }) {
             <stop offset="100%" stopColor="#f1ebdd" />
           </linearGradient>
         </defs>
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#6b665f" strokeWidth="10" />
+        <circle cx="80" cy="80" r={r} fill="none" stroke="#d3cab7" strokeWidth="10" />
         <circle
           cx="80" cy="80" r={r} fill="none" stroke="url(#ringGradPlayer)" strokeWidth="10" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={offset} style={{ transition: 'stroke-dashoffset 0.25s linear' }}
@@ -282,7 +282,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
           <>
             {/* media */}
             <div
-              className="relative w-full aspect-video bg-[#0a0a0a] rounded-xl overflow-hidden border border-gray-700 shrink-0"
+              className="relative w-full aspect-video bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shrink-0"
               style={{ containerType: 'inline-size' }}
             >
               {mediaEx.kind === 'reps' && phase !== 'rest' && mediaEx.video ? (
