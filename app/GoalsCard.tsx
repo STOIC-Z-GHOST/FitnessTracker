@@ -66,7 +66,7 @@ export default function GoalsCard({ daily, weekly, dailyReset, weeklyReset, onCl
                 </div>
               </div>
               <div className="mt-2.5 flex items-center space-x-3">
-                <div className="flex-1 h-1.5 rounded-full bg-gray-800 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.def.title} progress`}>
+                <div className="flex-1 h-2 rounded-full bg-gray-600 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.def.title} progress`}>
                   <div className={`h-full rounded-full transition-all duration-500 ${r.done ? 'bg-emerald-400' : 'bg-rose-500'}`} style={{ width: `${pct}%` }} />
                 </div>
                 {r.claimed ? (

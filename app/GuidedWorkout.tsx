@@ -69,10 +69,10 @@ function Ring({ pct, children }: { pct: number; children: React.ReactNode }) {
         <defs>
           <linearGradient id="ringGradPlayer" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#e4572e" />
-            <stop offset="100%" stopColor="#b9a98c" />
+            <stop offset="100%" stopColor="#f1ebdd" />
           </linearGradient>
         </defs>
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#1f2937" strokeWidth="10" />
+        <circle cx="80" cy="80" r={r} fill="none" stroke="#6b665f" strokeWidth="10" />
         <circle
           cx="80" cy="80" r={r} fill="none" stroke="url(#ringGradPlayer)" strokeWidth="10" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={offset} style={{ transition: 'stroke-dashoffset 0.25s linear' }}
@@ -273,7 +273,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
         </div>
         <div className="w-10" />
       </div>
-      <div className="mx-5 h-1.5 rounded-full bg-gray-900 overflow-hidden shrink-0">
+      <div className="mx-5 h-1.5 rounded-full bg-gray-600 overflow-hidden shrink-0">
         <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: `${progressPct}%` }} />
       </div>
 
@@ -353,7 +353,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
                   </div>
                   <div className="flex gap-1 justify-center flex-wrap px-4">
                     {Array.from({ length: ex.target }).map((_, i) => (
-                      <span key={i} className={`h-1.5 w-5 rounded-full transition-colors ${i < rep ? 'bg-rose-500' : i === rep ? 'bg-rose-500/40' : 'bg-gray-800'}`} />
+                      <span key={i} className={`h-1.5 w-5 rounded-full transition-colors ${i < rep ? 'bg-rose-500' : i === rep ? 'bg-rose-500/40' : 'bg-gray-600'}`} />
                     ))}
                   </div>
                   <button

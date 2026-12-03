@@ -98,7 +98,7 @@ export default function AchievementsView({ ach, ctx, seasons = [] }: Props) {
                 <p className={`text-[11px] italic leading-snug mt-1 ${owned ? 'text-stone-300' : 'text-gray-600'}`}>{a.joke}</p>
                 {p && (
                   <div className="mt-2.5">
-                    <div className="w-full h-1.5 rounded-sm bg-gray-800 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${a.name} progress`}>
+                    <div className="w-full h-2 rounded-sm bg-gray-600 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${a.name} progress`}>
                       <div className="h-full bg-stone-300" style={{ width: `${pct}%` }} />
                     </div>
                     <p className="text-[10px] text-gray-500 font-mono mt-1">{p.label}</p>

@@ -867,7 +867,7 @@ export default function FullFitnessTracker() {
                 <button onClick={prevOnboardingStep} className="text-sm text-gray-400 hover:text-white">← Back</button>
                 <div className="flex space-x-2">
                   {[1, 2, 3, 4].map((step) => (
-                    <div key={step} className={`h-1.5 rounded-full transition-all duration-300 ${step <= onboardingStep ? 'w-6 bg-rose-500' : 'w-2 bg-gray-800'}`} />
+                    <div key={step} className={`h-1.5 rounded-full transition-all duration-300 ${step <= onboardingStep ? 'w-6 bg-rose-500' : 'w-2 bg-gray-600'}`} />
                   ))}
                 </div>
                 <span className="text-xs font-mono text-gray-500">STEP {onboardingStep}/4</span>
@@ -929,7 +929,7 @@ export default function FullFitnessTracker() {
                     <div className="text-5xl font-black text-rose-400">
                       {maxPushups}{maxPushups >= 120 ? '+' : ''} <span className="text-base font-medium text-gray-400">Reps</span>
                     </div>
-                    <input type="range" min="0" max="120" value={maxPushups} onChange={(e) => setMaxPushups(parseInt(e.target.value))} className="w-full accent-rose-500 bg-gray-800 h-2 rounded-lg cursor-pointer" />
+                    <input type="range" min="0" max="120" value={maxPushups} onChange={(e) => setMaxPushups(parseInt(e.target.value))} className="w-full accent-rose-500 bg-gray-600 h-2 rounded-lg cursor-pointer" />
                     <div className="flex justify-between text-[10px] text-gray-500 px-0.5">
                       <span>0</span>
                       <span>60</span>
@@ -1021,7 +1021,7 @@ export default function FullFitnessTracker() {
                       </div>
                       <div className="relative w-24 h-24">
                         <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#1f2937" strokeWidth="3" />
+                          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#6b665f" strokeWidth="3" />
                           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e4572e" strokeWidth="3" strokeDasharray={`${dailyTargetPct}, 100`} style={{ transition: 'stroke-dasharray 0.6s ease-out' }} strokeLinecap="round" />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -1102,7 +1102,7 @@ export default function FullFitnessTracker() {
                           <span className={`text-[10px] font-bold ${selectedDay === day.iso ? 'text-rose-400' : 'text-gray-500'}`}>{label}</span>
                           <div className={`relative w-8 h-8 rounded-full transition-all ${selectedDay === day.iso ? 'ring-2 ring-rose-500 ring-offset-2 ring-offset-gray-900' : ''}`}>
                             <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                              <circle cx="18" cy="18" r="16" fill="none" stroke="#2a2a35" strokeWidth="4" />
+                              <circle cx="18" cy="18" r="16" fill="none" stroke="#6b665f" strokeWidth="4" />
                               <circle cx="18" cy="18" r="16" fill="none" stroke={ringColor} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${Math.min(100, day.power)}, 100`} />
                             </svg>
                           </div>
@@ -1159,9 +1159,9 @@ export default function FullFitnessTracker() {
                       <div className="flex items-center justify-center mb-5">
                         <div className="relative w-36 h-36">
                           <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                            <circle cx="18" cy="18" r="15" fill="none" stroke="#27272a" strokeWidth="3.2" />
-                            <circle cx="18" cy="18" r="10.8" fill="none" stroke="#27272a" strokeWidth="3.2" />
-                            <circle cx="18" cy="18" r="6.6" fill="none" stroke="#27272a" strokeWidth="3.2" />
+                            <circle cx="18" cy="18" r="15" fill="none" stroke="#6b665f" strokeWidth="3.2" />
+                            <circle cx="18" cy="18" r="10.8" fill="none" stroke="#6b665f" strokeWidth="3.2" />
+                            <circle cx="18" cy="18" r="6.6" fill="none" stroke="#6b665f" strokeWidth="3.2" />
                             <RingStat pct={selectedInfo.power} radius={15} color="#e4572e" />
                             <RingStat pct={selectedInfo.time} radius={10.8} color="#34d399" />
                             <RingStat pct={selectedInfo.discipline} radius={6.6} color="#38bdf8" />
@@ -1496,9 +1496,9 @@ export default function FullFitnessTracker() {
                                   <div className="flex items-center justify-center gap-6">
                                     <div className="relative w-20 h-20 shrink-0">
                                       <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#27272a" strokeWidth="3" />
-                                        <circle cx="18" cy="18" r="10.8" fill="none" stroke="#27272a" strokeWidth="3" />
-                                        <circle cx="18" cy="18" r="6.6" fill="none" stroke="#27272a" strokeWidth="3" />
+                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#6b665f" strokeWidth="3" />
+                                        <circle cx="18" cy="18" r="10.8" fill="none" stroke="#6b665f" strokeWidth="3" />
+                                        <circle cx="18" cy="18" r="6.6" fill="none" stroke="#6b665f" strokeWidth="3" />
                                         <RingStat pct={dPower} radius={15} color="#e4572e" />
                                         <RingStat pct={dTime} radius={10.8} color="#34d399" />
                                         <RingStat pct={dDiscipline} radius={6.6} color="#38bdf8" />
@@ -1516,7 +1516,7 @@ export default function FullFitnessTracker() {
                                     {dWeek.map((val: number, i: number) => (
                                       <div key={i} className="w-6 h-6">
                                         <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
-                                          <circle cx="18" cy="18" r="16" fill="none" stroke="#2a2a35" strokeWidth="4" />
+                                          <circle cx="18" cy="18" r="16" fill="none" stroke="#6b665f" strokeWidth="4" />
                                           <circle cx="18" cy="18" r="16" fill="none" stroke="#e4572e" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${val}, 100`} />
                                         </svg>
                                       </div>
@@ -1661,8 +1661,8 @@ export default function FullFitnessTracker() {
                       </div>
                     </div>
                     <h3 className="text-xl font-bold">Level {lvl.level} <span style={{ color: rankColor(myRankIdx) }}>{rankName(myRankIdx)}</span></h3>
-                    <p className="text-xs text-purple-400 font-medium mt-1">{lvl.maxed ? 'Max level reached' : `${fmtXp(lvl.need - lvl.into)} XP to level ${lvl.level + 1}`}</p>
-                    <div className="w-full bg-gray-900 h-2 rounded-full mt-4 border border-gray-700 overflow-hidden" role="progressbar" aria-valuenow={Math.round(lvl.pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Level progress">
+                    <p className="text-xs text-stone-300 font-medium mt-1">{lvl.maxed ? 'Max level reached' : `${fmtXp(lvl.need - lvl.into)} XP to level ${lvl.level + 1}`}</p>
+                    <div className="w-full bg-gray-600 h-2.5 rounded-full mt-4 overflow-hidden" role="progressbar" aria-valuenow={Math.round(lvl.pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Level progress">
                       <div className="bg-rose-500 h-full rounded-full transition-all duration-700" style={{ width: `${lvl.pct}%` }}></div>
                     </div>
                     <div className="flex justify-between text-[10px] text-gray-500 font-mono mt-2">
