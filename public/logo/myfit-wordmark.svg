@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 506.0 116.0" role="img" aria-label="MyFit">
   <defs>
-    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
-    <linearGradient id="fit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="164" y2="0"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4572e"/><stop offset="1" stop-color="#e4572e"/></linearGradient>
+    <linearGradient id="fit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="164" y2="0"><stop offset="0" stop-color="#e4572e"/><stop offset="1" stop-color="#e4572e"/></linearGradient>
   </defs>
   <g transform="translate(6.0 103.4) scale(1.08) skewX(-12)"><path d="M0,0 L0,-84 L24,-84 L40,-46 L56,-84 L80,-84 L80,0 L58,0 L58,-44 L46,-18 L34,-18 L22,-44 L22,0Z" fill="#ffffff"/><path d="M90,-84 L116,-84 L125,-56 L134,-84 L160,-84 L137,-38 L137,0 L113,0 L113,-38Z" fill="#ffffff"/></g>
   <g transform="translate(211.6 6.0) scale(5.2) translate(-4 -2)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="url(#bolt)"/></g>

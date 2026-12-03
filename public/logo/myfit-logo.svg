@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" width="620" height="200" role="img" aria-label="MyFit">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0b12"/><stop offset="1" stop-color="#1b1026"/></linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
-    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
-    <linearGradient id="fit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="164" y2="0"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f1e1c"/><stop offset="1" stop-color="#1f1e1c"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4572e"/><stop offset="1" stop-color="#e4572e"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f5f4"/><stop offset="1" stop-color="#f5f5f4"/></linearGradient>
+    <linearGradient id="fit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="164" y2="0"><stop offset="0" stop-color="#e4572e"/><stop offset="1" stop-color="#e4572e"/></linearGradient>
   </defs>
-  <rect x="12" y="12" width="596" height="176" rx="48" fill="none" stroke="#c084fc" stroke-opacity=".07" stroke-width="22"/>
-  <rect x="12" y="12" width="596" height="176" rx="48" fill="none" stroke="#c084fc" stroke-opacity=".12" stroke-width="12"/>
+  <rect x="12" y="12" width="596" height="176" rx="48" fill="none" stroke="#e4572e" stroke-opacity=".07" stroke-width="22"/>
+  <rect x="12" y="12" width="596" height="176" rx="48" fill="none" stroke="#e4572e" stroke-opacity=".12" stroke-width="12"/>
   <rect x="12" y="12" width="596" height="176" rx="48" fill="url(#bg)"/>
   <rect x="12" y="12" width="596" height="176" rx="48" fill="none" stroke="url(#ring)" stroke-width="6"/>
   <g transform="translate(63.0 145.4) scale(1.08) skewX(-12)">

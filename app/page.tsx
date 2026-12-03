@@ -37,22 +37,22 @@ import {
   Swords
 } from 'lucide-react';
 import GuidedWorkout, { PlayerExercise } from './GuidedWorkout';
-import DailyRewardModal, { DailyReport } from './DailyRewardModal';
+import AwayNotice, { DailyReport } from './AwayNotice';
 import AchievementsView, { AchievementPreview } from './AchievementsView';
 import AchievementToast, { ToastItem } from './AchievementToast';
-import { dayXp, levelProgress, rankIndex, rankName, rankColor, rankProgress, RANKS, fmtXp, SEASON_RANK_GOLD, SEASON_PODIUM_GOLD } from './xp';
-import { RIVALS, rivalXp, rivalXpBefore, refreshIn } from './rivals';
-import QuestsCard from './QuestsCard';
+import { dayXp, levelProgress, rankIndex, rankName, rankColor, rankProgress, RANKS, fmtXp } from './xp';
+import { RIVALS, rivalXp, refreshIn } from './rivals';
+import GoalsCard from './GoalsCard';
 import {
   pickDaily, pickWeekly, weekKeyOf, buildRows, dailyMetrics, weeklyMetrics, dailyResetIn, weeklyResetIn,
   QuestPlan, QuestRow, DayStats,
 } from './quests';
 import {
-  SERIES, topAchievement, newTierUnlocks, newSpecialUnlocks, specialUnlock, seasonalUnlocks, countUnlocked, TOP3_GOLD,
+  topAchievement, newUnlocks, eventUnlock, countEarned,
   AchContext, AchMap, Unlock,
 } from './achievements';
 import {
-  STREAK_MIN_FRACTION, MAX_SHIELDS, SHIELD_PRICE, rewardForChain, settleStreak, loginStatus, addDays,
+  STREAK_MIN_FRACTION, MAX_SHIELDS, SHIELD_PRICE, settleStreak, addDays,
   EMPTY_LIFETIME, nextMilestone, seasonTotal, DayRecord, ProgressState,
 } from './progress';
 import {
@@ -62,24 +62,24 @@ import {
 
 // --- AVATAR CUSTOMIZATION PRESETS ---
 const AVATAR_ICONS: Record<string, any> = { Crown, Swords, Shield, Flame, Zap, Dumbbell, Target, Trophy };
-const AVATAR_EMOJIS = ['💪', '🔥', '🏋️', '🥷', '⚡', '🦾', '🎯', '💎'];
+const AVATAR_EMOJIS = ['💪', '🔥', '🏋️', '🧗', '⚡', '🦾', '🎯', '🤸'];
 const RANDOM_NAMES = [
-  'IronWolf', 'SteelPhoenix', 'ShadowGrappler', 'CrimsonTitan', 'NightForge',
-  'VoidStriker', 'StormAnvil', 'EmberKnight', 'GraniteFist', 'RogueSentinel'
+  'ChalkyHands', 'BarFly', 'ConcreteJoe', 'DipStation', 'ParkBench',
+  'RingRat', 'SteadyEddie', 'LowBar', 'StairwellSam', 'TuesdayLegs'
 ];
 const GRADIENT_PRESETS: Record<string, string> = {
-  roseViolet: 'from-rose-500 to-purple-600',
-  skyBlue: 'from-cyan-400 to-blue-600',
-  goldAmber: 'from-yellow-400 to-orange-600',
-  emerald: 'from-emerald-400 to-teal-600',
+  roseViolet: 'from-rose-500 to-rose-700',
+  skyBlue: 'from-sky-500 to-sky-700',
+  goldAmber: 'from-stone-300 to-stone-500',
+  emerald: 'from-emerald-500 to-emerald-700',
 };
 const SOLID_PRESETS: Record<string, string> = {
-  rose: '#f43f5e',
-  blue: '#3b82f6',
-  emerald: '#10b981',
-  amber: '#f59e0b',
-  purple: '#a855f7',
-  slate: '#64748b',
+  rose: '#e4572e',
+  blue: '#5b7f95',
+  emerald: '#6f8f72',
+  amber: '#c9b99a',
+  purple: '#8c7b8f',
+  slate: '#78716c',
 };
 
 function AvatarGlyph({ config, size = 20 }: { config: { type: string; icon: string; emoji: string; colorMode: string; gradient: string; solidColor: string }; size?: number }) {
@@ -102,8 +102,8 @@ function AvatarGlyph({ config, size = 20 }: { config: { type: string; icon: stri
 
 const shopItems = [
   { id: 'item_1', name: 'Streak Shield', price: 400, desc: 'Protects your workout streak when you miss a training day. One shield is used per missed day. Hold up to 3.', icon: Flame, color: 'text-orange-400 bg-orange-500/10 border-orange-500/20' },
-  { id: 'item_2', name: 'Cybernetic Avatar Border', price: 250, desc: 'Equip a neon animated halo glow around your profile token.', icon: Sparkles, color: 'text-purple-400 bg-purple-500/10 border-purple-500/20' },
-  { id: 'item_3', name: 'Shadow Overlord Aura', price: 500, desc: 'Unlocks custom visual design profiles across community ranking feeds.', icon: Crown, color: 'text-rose-400 bg-rose-500/10 border-rose-500/20' },
+  { id: 'item_2', name: 'Chalk Ring', price: 250, desc: 'A plain chalk ring around your avatar.', icon: Sparkles, color: 'text-stone-300 bg-stone-500/10 border-stone-500/30' },
+  { id: 'item_3', name: 'Stencil Tag', price: 500, desc: 'Stamps a small mark next to your name on the leaderboard.', icon: Crown, color: 'text-rose-400 bg-rose-500/10 border-rose-500/20' },
 ];
 
 type AppView = 'welcome' | 'login' | 'onboarding' | 'dashboard';
@@ -116,7 +116,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: () => void 
       onClick={onChange}
       aria-pressed={checked}
       className={`w-11 h-6 rounded-full relative transition-colors shrink-0 ${
-        checked ? 'bg-gradient-to-r from-rose-500 to-purple-600' : 'bg-gray-700'
+        checked ? 'bg-rose-500' : 'bg-gray-700'
       }`}
     >
       <span
@@ -189,19 +189,13 @@ export default function FullFitnessTracker() {
   const [startDate, setStartDate] = useState<string>('');
   const [history, setHistory] = useState<Record<string, DayRecord>>({});
   const [streakState, setStreakState] = useState<ProgressState>({ streak: 0, best: 0, cursor: '', shields: 0, lifetime: { ...EMPTY_LIFETIME }, tallies: {}, seasonXp: {} });
-  const [loginChain, setLoginChain] = useState(0);
-  const [lastLoginClaim, setLastLoginClaim] = useState('');
-  const [bestLoginChain, setBestLoginChain] = useState(0);
   const [dailyReport, setDailyReport] = useState<DailyReport | null>(null);
-  const [seenLevel, setSeenLevel] = useState(0);
   const [questClaims, setQuestClaims] = useState<{ dayKey: string; weekKey: string; daily: string[]; weekly: string[] }>({ dayKey: '', weekKey: '', daily: [], weekly: [] });
   const [bonusXp, setBonusXp] = useState<{ date: string; xp: number }>({ date: '', xp: 0 });
   const questClaimRef = useRef<Set<string>>(new Set());
-  const [seenRank, setSeenRank] = useState(-1);
-  const [, setTick] = useState(0); // re-render every minute so the arena keeps moving
+  const [, setTick] = useState(0); // re-render every minute so the sample board keeps moving
   const [ach, setAch] = useState<AchMap>({});
-  const [arena, setArena] = useState<{ podiums: number; results: { week: string; place: number; gold: number }[] }>({ podiums: 0, results: [] });
-  const [seasons, setSeasons] = useState<{ year: number; finalXp: number; rank: number; place: number; rankGold: number; podiumGold: number }[]>([]);
+  const [seasons, setSeasons] = useState<{ year: number; finalXp: number; rank: number }[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [profileTab, setProfileTab] = useState<'overview' | 'achievements'>('overview');
   const awardedRef = useRef<Set<string>>(new Set());
@@ -276,80 +270,35 @@ export default function FullFitnessTracker() {
         const settled = settleStreak(base, today, rdays, hist, startD);
         setStreakState(settled.state);
         setPurchasedItems((prev) => prev.filter((id) => id !== 'item_1')); // the old one-time freeze is now a stackable shield
-        const chain = num(d.loginChain);
-        const claim = typeof d.lastLoginClaim === 'string' ? d.lastLoginClaim : '';
-        const ls = loginStatus(claim, chain, today);
-        setLoginChain(chain);
-        setLastLoginClaim(claim);
-        setBestLoginChain(num(d.bestLoginChain));
-        setSeenLevel(num(d.seenLevel));
         if (d.questClaims && typeof d.questClaims === 'object') {
           const qc = d.questClaims;
           setQuestClaims({ dayKey: String(qc.dayKey || ''), weekKey: String(qc.weekKey || ''), daily: Array.isArray(qc.daily) ? qc.daily : [], weekly: Array.isArray(qc.weekly) ? qc.weekly : [] });
         }
         if (d.bonusXp && typeof d.bonusXp === 'object') setBonusXp({ date: String(d.bonusXp.date || ''), xp: num(d.bonusXp.xp) });
-        setSeenRank(typeof d.seenRank === 'number' ? d.seenRank : -1);
-        const fresh: DailyReport = { shieldsUsed: settled.usedOn.length, lost: settled.lost, lostStreak: settled.lostStreak, chainReset: ls.reset };
+        const fresh: DailyReport = { shieldsUsed: settled.usedOn.length, lost: settled.lost, lostStreak: settled.lostStreak };
         const carried: DailyReport | null = d.pendingReport && typeof d.pendingReport === 'object' ? d.pendingReport : null;
         const merged: DailyReport = {
           shieldsUsed: fresh.shieldsUsed + (carried?.shieldsUsed || 0),
           lost: fresh.lost || !!carried?.lost,
           lostStreak: fresh.lost ? fresh.lostStreak : carried?.lostStreak || 0,
-          chainReset: fresh.chainReset || !!carried?.chainReset,
         };
-        setDailyReport(ls.claimed ? null : merged);
+        setDailyReport(merged.shieldsUsed > 0 || merged.lost ? merged : null);
 
         // ---- achievements ----
         const achLoaded: AchMap = d.ach && typeof d.ach === 'object' ? d.ach : {};
         setAch(achLoaded);
-        for (const [id, dates] of Object.entries(achLoaded)) {
-          const n = Array.isArray(dates) ? dates.length : 0;
-          const isSeries = SERIES.some((x) => x.id === id);
-          for (let i = 0; i < (isSeries ? n : Math.min(n, 1)); i++) awardedRef.current.add(`${id}:${i}`);
-        }
-        const earned: Unlock[] = seasonalUnlocks(settled.periods, achLoaded);
-        if (settled.usedOn.length) { const cc = specialUnlock(achLoaded, 'close-call'); if (cc) earned.push(cc); }
-        grant(earned);
+        for (const [id, dates] of Object.entries(achLoaded)) if (Array.isArray(dates) && dates.length) awardedRef.current.add(id);
+        if (settled.usedOn.length) { const cc = eventUnlock(achLoaded, 'close-call'); if (cc) grant([cc]); }
 
-        // ---- weekly Arena prizes: top 3 when a week ended ----
-        const arenaSaved = d.arena && typeof d.arena === 'object' ? d.arena : {};
-        let podiums = num(arenaSaved.podiums);
-        const results: { week: string; place: number; gold: number }[] = Array.isArray(arenaSaved.results) ? arenaSaved.results : [];
-        let prizeGold = 0;
-        const prizeToasts: ToastItem[] = [];
-        const prizeUnlocks: Unlock[] = [];
-        for (const w of settled.weekEnds) {
-          if (w.seasonXp <= 0 || w.endIso <= startD) continue; // not on the board that week
-          const place = RIVALS.filter((r) => rivalXpBefore(r, startD, w.endIso) > w.seasonXp).length + 1;
-          const gold = place <= 3 ? TOP3_GOLD[place - 1] : 0;
-          results.push({ week: w.weekStart, place, gold });
-          if (place <= 3) {
-            podiums += 1;
-            prizeGold += gold;
-            prizeToasts.push({ key: `arena-${w.weekStart}-${Date.now()}`, kicker: 'Arena prize', title: `Week ended: you finished #${place}`, gold, color: place === 1 ? '#fbbf24' : place === 2 ? '#cbd5e1' : '#cd7f32' });
-            const pu = specialUnlock(achLoaded, 'podium'); if (pu) prizeUnlocks.push(pu);
-            if (place === 1) { const cu = specialUnlock(achLoaded, 'arena-champion'); if (cu) prizeUnlocks.push(cu); }
-          }
-        }
-        // ---- season ended (Dec 31): rewards for the rank you finished with, plus the final podium ----
-        const seasonRecs: { year: number; finalXp: number; rank: number; place: number; rankGold: number; podiumGold: number }[] = Array.isArray(d.seasons) ? d.seasons : [];
+        // ---- years that ended: keep the rank you finished with ----
+        const seasonRecs: { year: number; finalXp: number; rank: number }[] = Array.isArray(d.seasons)
+          ? d.seasons.map((x: { year: number; finalXp: number; rank: number }) => ({ year: x.year, finalXp: x.finalXp, rank: x.rank }))
+          : [];
         for (const se of settled.seasonEnds) {
           if (se.finalXp <= 0 || se.rank < 0) continue;
-          const place = RIVALS.filter((r) => rivalXpBefore(r, startD, `${se.year + 1}-01-01`) > se.finalXp).length + 1;
-          const rankGold = SEASON_RANK_GOLD[se.rank];
-          const podiumGold = place <= 3 ? SEASON_PODIUM_GOLD[place - 1] : 0;
-          seasonRecs.push({ year: se.year, finalXp: se.finalXp, rank: se.rank, place, rankGold, podiumGold });
-          prizeGold += rankGold + podiumGold;
-          prizeToasts.push({ key: `season-${se.year}-${Date.now()}`, kicker: 'Season ended', title: `${se.year}: ${rankName(se.rank)}${place <= 3 ? ` &bull; finished #${place}` : ''}`.replace('&bull;', '\u2022'), gold: rankGold + podiumGold, color: rankColor(se.rank) });
-          const su = specialUnlock(achLoaded, 'season-survivor'); if (su) prizeUnlocks.push(su);
-          if (place <= 3) { const sp = specialUnlock(achLoaded, 'season-podium'); if (sp) prizeUnlocks.push(sp); }
-          if (place === 1) { const sc = specialUnlock(achLoaded, 'season-champion'); if (sc) prizeUnlocks.push(sc); }
+          seasonRecs.push({ year: se.year, finalXp: se.finalXp, rank: se.rank });
         }
         setSeasons(seasonRecs.slice(-10));
-        setArena({ podiums, results: results.slice(-20) });
-        if (prizeGold > 0) setCurrency((c) => c + prizeGold);
-        if (prizeToasts.length) setToasts((q) => [...q, ...prizeToasts]);
-        grant(prizeUnlocks);
       }
     } catch (e) {
       console.error('Could not load saved progress', e);
@@ -367,13 +316,13 @@ export default function FullFitnessTracker() {
         restDays, progressEvery, extraSets, lastProgressDate, lastCompletedDate, workoutDate, startDate, history,
         streak: streakState.streak, bestStreak: streakState.best, streakCursor: streakState.cursor, shields: streakState.shields,
         lifetime: streakState.lifetime, tallies: streakState.tallies,
-        loginChain, lastLoginClaim, bestLoginChain, pendingReport: dailyReport, ach,
-        seasonXp: streakState.seasonXp, seenLevel, seenRank, questClaims, bonusXp, arena, seasons, seasonBase: streakState.seasonBase
+        pendingReport: dailyReport, ach,
+        seasonXp: streakState.seasonXp, questClaims, bonusXp, seasons, seasonBase: streakState.seasonBase
       }));
     } catch (e) {
       console.error('Could not save progress', e);
     }
-  }, [isLoaded, currentView, authMode, activeTab, currency, purchasedItems, workoutSets, settings, age, weight, maxPushups, experience, avatarConfig, userName, restDays, progressEvery, extraSets, lastProgressDate, lastCompletedDate, workoutDate, startDate, history, streakState, loginChain, lastLoginClaim, bestLoginChain, dailyReport, ach, seenLevel, seenRank, questClaims, bonusXp, arena, seasons]);
+  }, [isLoaded, currentView, authMode, activeTab, currency, purchasedItems, workoutSets, settings, age, weight, maxPushups, experience, avatarConfig, userName, restDays, progressEvery, extraSets, lastProgressDate, lastCompletedDate, workoutDate, startDate, history, streakState, dailyReport, ach, questClaims, bonusXp, seasons]);
 
   // RESET BUTTON CONFIRMATION
   const resetProgress = () => {
@@ -381,7 +330,7 @@ export default function FullFitnessTracker() {
   setShowResetModal(true);
 };
 
-  // Reset scroll position whenever the active tab changes — otherwise the shared
+  // Reset scroll position whenever the active tab changes, otherwise the shared
   // scroll container keeps its old scrollTop and the new tab renders mid-scroll.
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -417,13 +366,12 @@ export default function FullFitnessTracker() {
     setActiveTab('home');
   };
 
-  // Gives out achievements: each (id, tier) is paid once, even if this runs twice.
+  // Puts achievements on the wall. Each one is added once, even if this runs twice.
   const grant = (unlocks: Unlock[]) => {
     const date = todayStr();
     const fresh = unlocks.filter((u) => {
-      const key = `${u.id}:${u.tier ?? 0}`;
-      if (awardedRef.current.has(key)) return false;
-      awardedRef.current.add(key);
+      if (awardedRef.current.has(u.id)) return false;
+      awardedRef.current.add(u.id);
       return true;
     });
     if (!fresh.length) return;
@@ -432,17 +380,14 @@ export default function FullFitnessTracker() {
       fresh.forEach((u) => { next[u.id] = [...(next[u.id] || []), date]; });
       return next;
     });
-    setCurrency((c) => c + fresh.reduce((sum, u) => sum + u.gold, 0));
     const stamp = Date.now();
-    if (fresh.length > 3) {
-      // catching up on lots of unlocks at once: one summary pop-up instead of a long queue
-      setToasts((q) => [...q, { key: `batch-${stamp}`, title: `${fresh.length} achievements unlocked`, gold: fresh.reduce((sum, u) => sum + u.gold, 0), color: '#c084fc' }]);
-    } else {
-      setToasts((q) => [...q, ...fresh.map((u) => ({ key: `${u.id}-${u.tier ?? 0}-${stamp}`, title: u.title, gold: u.gold, color: u.color }))]);
-    }
+    // several at once (catching up on old saves): one line instead of a queue
+    setToasts((q) => [...q, ...(fresh.length > 2
+      ? [{ key: `batch-${stamp}`, title: `${fresh.length} achievements added` }]
+      : fresh.map((u) => ({ key: `${u.id}-${stamp}`, title: u.title })))]);
   };
   const grantSpecial = (id: string) => {
-    const u = specialUnlock({}, id);
+    const u = eventUnlock({}, id);
     if (u) grant([u]);
   };
   const noteTrainingTime = () => {
@@ -599,17 +544,6 @@ export default function FullFitnessTracker() {
     setCurrency((c) => c + 10);
   };
 
-  const loginNow = loginStatus(lastLoginClaim, loginChain, todayStr());
-  const claimDailyReward = () => {
-    const ls = loginStatus(lastLoginClaim, loginChain, todayStr());
-    if (ls.claimed) return;
-    setLoginChain(ls.nextChain);
-    setBestLoginChain((b) => Math.max(b, ls.nextChain));
-    setLastLoginClaim(todayStr());
-    setCurrency((c) => c + rewardForChain(ls.nextChain));
-    setDailyReport(null);
-  };
-
   const toggleRestDay = (day: number) =>
     setRestDays((prev) => prev.includes(day) ? prev.filter((d) => d !== day) : prev.length >= MAX_REST_DAYS ? prev : [...prev, day]);
 
@@ -680,48 +614,32 @@ export default function FullFitnessTracker() {
   const selectedInfo = selectedDay ? dayInfo(new Date(selectedDay + 'T00:00:00')) : null;
   const statusLabel = (st: number) => (st === 1 ? 'Rest day' : st === 2 ? 'Trained' : st === 3 ? 'Missed' : st === 4 ? 'Not done yet' : 'Upcoming');
 
-  // achievements: compare lifetime totals + today's progress with every tier threshold
+  // achievements: compare lifetime totals and today's progress with each condition
   const achCtx: AchContext = {
     lifetime: streakState.lifetime,
     today: { trained: trainedToday, full: allWorkoutsDone, minutes: todayStats.minutes, reps: todayStats.reps, hold: todayStats.hold },
     bestStreak: bestStreakLive,
-    bestLogin: bestLoginChain,
     level: lvl.level,
     rankIdx: myRankIdx,
-    podiums: arena.podiums,
     ageDays: startDate ? Math.max(0, daysBetween(startDate, todayIso)) : 0,
   };
   useEffect(() => {
     if (!isLoaded) return;
-    grant(newTierUnlocks(ach, achCtx));
-    grant(newSpecialUnlocks(ach, achCtx));
+    grant(newUnlocks(ach, achCtx));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, ach, streakState.lifetime, trainedToday, allWorkoutsDone, todayStats.minutes, todayStats.reps, todayStats.hold, bestStreakLive, bestLoginChain, startDate, lvl.level, myRankIdx, arena.podiums]);
-
-  // level-up and rank-up pop-ups (one per jump, even if several levels were gained)
-  useEffect(() => {
-    if (!isLoaded) return;
-    const pop: ToastItem[] = [];
-    const stamp = Date.now();
-    if (lvl.level > seenLevel) pop.push({ key: `lvl-${lvl.level}-${stamp}`, kicker: 'Level up', title: `Level ${lvl.level} reached`, gold: 0, color: '#c084fc' });
-    if (myRankIdx > seenRank) pop.push({ key: `rank-${myRankIdx}-${stamp}`, kicker: 'Rank up', title: rankName(myRankIdx), gold: 0, color: rankColor(myRankIdx) });
-    if (lvl.level !== seenLevel) setSeenLevel(lvl.level);
-    if (myRankIdx !== seenRank) setSeenRank(myRankIdx);
-    if (pop.length) setToasts((q) => [...q, ...pop]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, lvl.level, myRankIdx]);
+  }, [isLoaded, ach, streakState.lifetime, trainedToday, allWorkoutsDone, todayStats.minutes, todayStats.reps, todayStats.hold, bestStreakLive, startDate, lvl.level, myRankIdx]);
 
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 60000);
     return () => clearInterval(id);
   }, []);
 
-  // The arena: simulated rivals plus you. You only appear once you have XP this season.
+  // The sample board: made-up people plus you. You only appear once you have XP this season.
   const arenaNow = new Date();
   const board = (() => {
     const rows = RIVALS.map((r) => ({ ...r, key: r.id, isMe: false, xpNum: rivalXp(r, startDate || todayIso, arenaNow) }));
     const me = {
-      id: 'me', key: 'me', name: 'You', avatarColor: 'from-rose-500 to-purple-600', title: rankName(myRankIdx), achievement: '',
+      id: 'me', key: 'me', name: 'You', avatarColor: 'bg-rose-600', title: rankName(myRankIdx), achievement: '',
       streak: displayStreak, head: 0, rate: 0, rest: 0, power: 0, time: 0, discipline: 0, weekPattern: [] as number[], statsVisible: true,
       isMe: true, xpNum: seasonXpNow,
     };
@@ -758,7 +676,6 @@ export default function FullFitnessTracker() {
     });
     setBonusXp((prev) => ({ date: todayIso, xp: (prev.date === todayIso ? prev.xp : 0) + row.def.xp }));
     setCurrency((c) => c + row.def.gold);
-    setToasts((q) => [...q, { key: `quest-${row.def.id}-${Date.now()}`, kicker: 'Quest complete', title: `${row.def.title} +${row.def.xp} XP`, gold: row.def.gold, color: '#34d399' }]);
   };
 
   // if the app stays open past midnight, start the new day cleanly
@@ -826,28 +743,18 @@ export default function FullFitnessTracker() {
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
-        .scan-overlay { background: linear-gradient(to bottom, transparent 40%, rgba(244, 63, 94, 0.1) 50%, transparent 60%); animation: scanline 3s linear infinite; }
 
         
-        @keyframes myfitShine { 0% { transform: translateX(-150%) skewX(-20deg); } 60%, 100% { transform: translateX(350%) skewX(-20deg); } }
-        .myfit-shine { width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent); animation: myfitShine 3.6s ease-in-out infinite; }
         
         @keyframes fillRing { from { stroke-dasharray: 0, 100; } to { stroke-dasharray: 75, 100; } }
         .animate-ring { animation: fillRing 1.5s ease-out forwards; }
       `}} />
 
       {/* MOBILE APP FRAME - Fixed height layout implemented here */}
-      <div className="w-full max-w-md bg-gray-900 h-[100dvh] sm:h-[850px] sm:rounded-3xl shadow-2xl relative flex flex-col border border-gray-800 overflow-hidden" style={{ zoom: frameScale }}>
-        <AchievementToast toast={currentView === 'dashboard' && !loginNow.claimed ? null : toasts[0] ?? null} onDone={() => setToasts((q) => q.slice(1))} />
-        {currentView === 'dashboard' && !loginNow.claimed && (
-          <DailyRewardModal
-            chain={loginNow.nextChain}
-            reward={rewardForChain(loginNow.nextChain)}
-            workoutStreak={displayStreak}
-            report={dailyReport}
-            onClaim={claimDailyReward}
-          />
+      <div className="w-full max-w-md bg-gray-900 concrete h-[100dvh] sm:h-[850px] sm:rounded-3xl shadow-2xl relative flex flex-col border border-gray-800 overflow-hidden" style={{ zoom: frameScale }}>
+        <AchievementToast toast={toasts[0] ?? null} onDone={() => setToasts((q) => q.slice(1))} />
+        {currentView === 'dashboard' && dailyReport && (
+          <AwayNotice report={dailyReport} onClose={() => setDailyReport(null)} />
         )}
         {showGuided && (
           <GuidedWorkout
@@ -866,30 +773,17 @@ export default function FullFitnessTracker() {
         
         {/* VIEW 1: WELCOME SCREEN */}
         {currentView === 'welcome' && (
-          <div className="absolute inset-0 flex flex-col justify-between p-8 z-30 transition-all duration-500">
-            <div className="absolute inset-0 bg-cover bg-center z-0 scale-105" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80')` }} />
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/70 to-gray-900/50 z-10" />
-
-            <div className="z-20 text-center mt-6">
-              <div className="mb-4">
-                <img src="/logo/myfit-symbol.svg" alt="MyFit" className="mx-auto h-32 w-auto mb-2 drop-shadow-[0_0_24px_rgba(244,63,94,0.35)]" />
-                <div className="text-[10px] font-bold tracking-[0.35em] text-gray-400 uppercase mt-0.5">FitnessTracker</div>
-              </div>
-              <span className="text-xs font-bold tracking-widest text-rose-500 uppercase bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/20">
-                The RPG Fitness Experience
-              </span>
-              <h1 className="text-4xl font-black tracking-tight mt-3 text-white drop-shadow-md">
-                BECOME THE <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-purple-500">OVERLORD</span>
-              </h1>
+          <div className="absolute inset-0 flex flex-col justify-between p-8 z-30 concrete">
+            <div className="text-center mt-10">
+              <img src="/logo/myfit-symbol.svg" alt="" className="mx-auto h-28 w-auto" />
+              <h1 className="text-5xl mt-5 text-stone-100">MyFit</h1>
+              <p className="text-sm text-gray-400 mt-2">Bodyweight workout tracker</p>
             </div>
 
-            <div className="z-20 mb-6 space-y-6">
-              <div className="space-y-2 text-center sm:text-left">
-                <h2 className="text-xl font-bold text-gray-100">Forge Your Sleeper Build.</h2>
-                <p className="text-sm text-gray-400 leading-relaxed">Gamify your calisthenics training, unlock elite ranks, safeguard your daily streak, and master your discipline.</p>
-              </div>
-              <button onClick={() => setCurrentView('login')} className="w-full bg-gradient-to-r from-rose-500 to-purple-600 hover:from-rose-600 hover:to-purple-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center space-x-2">
-                <span>Begin Your Journey</span> <span>→</span>
+            <div className="mb-6 space-y-6">
+              <p className="text-sm text-gray-300 leading-relaxed">Log your push-ups and planks, keep a streak going and watch the numbers climb. Everything is saved on this device.</p>
+              <button onClick={() => setCurrentView('login')} className="w-full bg-stone-100 hover:bg-white text-stone-900 font-bold py-4 rounded-lg transition-colors active:scale-[0.98]">
+                Get started
               </button>
             </div>
           </div>
@@ -904,18 +798,18 @@ export default function FullFitnessTracker() {
               </button>
               <img src="/logo/myfit-wordmark.svg" alt="MyFit" className="h-10 w-auto mb-6" />
               <h2 className="text-3xl font-black tracking-tight mb-2">
-                {authMode === 'signup' ? 'Enter the Arena' : 'Welcome Back, Warrior'}
+                {authMode === 'signup' ? 'Make a profile' : 'Welcome back'}
               </h2>
               <p className="text-sm text-gray-400">
                 {authMode === 'signup'
-                  ? "Create your profile to start tracking your gains."
-                  : "Log in to secure your streak and check today's targets."}
+                  ? "Set up a plan that fits you. It takes about a minute."
+                  : "Pick up where you left off."}
               </p>
 
               <div className="mt-8 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Email Address</label>
-                  <input type="email" placeholder="warrior@myfit.us.ci" className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white focus:border-rose-500 focus:outline-none text-sm" />
+                  <input type="email" placeholder="you@example.com" className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-white focus:border-rose-500 focus:outline-none text-sm" />
                 </div>
                 <div>
                   <div className="flex justify-between items-center mb-2">
@@ -936,9 +830,9 @@ export default function FullFitnessTracker() {
                 className="mt-6 w-full text-center text-xs text-gray-400 hover:text-white"
               >
                 {authMode === 'signup' ? (
-                  <>Already a Warrior? <span className="text-rose-400 font-bold">Log In</span></>
+                  <>Already have a profile? <span className="text-rose-400 font-bold">Log In</span></>
                 ) : (
-                  <>New Recruit? <span className="text-rose-400 font-bold">Create Account</span></>
+                  <>New here? <span className="text-rose-400 font-bold">Create Account</span></>
                 )}
               </button>
             </div>
@@ -952,7 +846,7 @@ export default function FullFitnessTracker() {
                     setCurrentView('dashboard');
                   }
                 }}
-                className="w-full bg-gradient-to-r from-rose-500 to-purple-600 text-white font-bold py-3.5 rounded-xl shadow-md"
+                className="w-full bg-rose-500 text-white font-bold py-3.5 rounded-xl shadow-md"
               >
                 {authMode === 'signup' ? 'Initialize Profile' : 'Log In'}
               </button>
@@ -977,21 +871,21 @@ export default function FullFitnessTracker() {
               {onboardingStep === 1 && (
                 <div className="space-y-6 animate-fade">
                   <div>
-                    <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest block mb-1">Identity</span>
-                    <h2 className="text-2xl font-black">What's your warrior name?</h2>
+                    <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest block mb-1">Name</span>
+                    <h2 className="text-2xl font-black">What should we call you?</h2>
                   </div>
                   <div className="bg-gray-900 p-4 rounded-2xl border border-gray-800 focus-within:border-rose-500">
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Callsign</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Name</label>
                     <input
                       type="text"
                       value={userName}
                       onChange={(e) => setUserName(e.target.value)}
-                      placeholder="Leave blank for a random one"
+                      placeholder="Leave blank and we'll pick one"
                       maxLength={20}
                       className="w-full bg-transparent text-2xl font-black focus:outline-none text-white placeholder:text-gray-600 placeholder:text-base"
                     />
                   </div>
-                  <p className="text-xs text-gray-500 px-1">This is how you'll appear on the leaderboard. Skip it and we'll forge a callsign for you.</p>
+                  <p className="text-xs text-gray-500 px-1">This is how you'll appear on the leaderboard. Skip it and we'll pick a name for you.</p>
                 </div>
               )}
 
@@ -1023,11 +917,11 @@ export default function FullFitnessTracker() {
               {onboardingStep === 4 && (
                 <div className="space-y-6 animate-fade">
                   <div>
-                    <span className="text-xs font-bold text-purple-400 uppercase tracking-widest block mb-1">Power Level</span>
+                    <span className="text-xs font-bold text-purple-400 uppercase tracking-widest block mb-1">Starting point</span>
                     <h2 className="text-2xl font-black">Max Pushups?</h2>
                   </div>
                   <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800 text-center space-y-4 my-8">
-                    <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-purple-400">
+                    <div className="text-5xl font-black text-rose-400">
                       {maxPushups}{maxPushups >= 120 ? '+' : ''} <span className="text-base font-medium text-gray-400">Reps</span>
                     </div>
                     <input type="range" min="0" max="120" value={maxPushups} onChange={(e) => setMaxPushups(parseInt(e.target.value))} className="w-full accent-rose-500 bg-gray-800 h-2 rounded-lg cursor-pointer" />
@@ -1038,21 +932,21 @@ export default function FullFitnessTracker() {
                     </div>
                   </div>
                   <p className="text-sm text-center font-bold text-purple-300">Your starting plan: {profile.baseSets} sets of {targetFor(2, maxPushups, experience)} reps &bull; {profile.restExercise}s rest</p>
-                  <p className="text-xs text-gray-500 text-center px-4">Don't worry about being exact — your Power Level recalibrates every week based on real performance.</p>
+                  <p className="text-xs text-gray-500 text-center px-4">Don't worry about being exact. Your plan adjusts every week based on what you log.</p>
                 </div>
               )}
 
               {onboardingStep === 3 && (
                 <div className="space-y-6 animate-fade">
                   <div>
-                    <span className="text-xs font-bold text-yellow-400 uppercase tracking-widest block mb-1">Class Archetype</span>
-                    <h2 className="text-2xl font-black">Training Background?</h2>
+                    <span className="text-xs font-bold text-yellow-400 uppercase tracking-widest block mb-1">Experience</span>
+                    <h2 className="text-2xl font-black">Training background?</h2>
                   </div>
                   <div className="space-y-3 pt-2">
                     {[
-                      { id: 'beginner', title: 'Recruit', icon: Circle, desc: "New to calisthenics — we'll start you light." },
-                      { id: 'intermediate', title: 'Skilled Gladiator', icon: Dumbbell, desc: 'Comfortable with the bodyweight basics.' },
-                      { id: 'advanced', title: 'Movement Overlord', icon: Crown, desc: 'Advanced strength, control, and skill work.' }
+                      { id: 'beginner', title: 'Just starting', icon: Circle, desc: "New to calisthenics. We'll start you light." },
+                      { id: 'intermediate', title: 'Some experience', icon: Dumbbell, desc: 'Comfortable with the bodyweight basics.' },
+                      { id: 'advanced', title: 'Advanced', icon: Target, desc: 'Strength, control and skill work.' }
                     ].map((tier) => {
                       const IconComponent = tier.icon;
                       return (
@@ -1075,7 +969,7 @@ export default function FullFitnessTracker() {
               )}
             </div>
             <div className="mb-4">
-              <button onClick={nextOnboardingStep} className="w-full bg-gradient-to-r from-rose-500 to-purple-600 text-white font-bold py-4 rounded-xl shadow-lg">
+              <button onClick={nextOnboardingStep} className="w-full bg-rose-500 text-white font-bold py-4 rounded-xl shadow-lg">
                 {onboardingStep === 4 ? 'Generate Base Attributes' : onboardingStep === 1 ? 'Confirm Identity' : 'Next Attribute'} →
               </button>
             </div>
@@ -1092,16 +986,16 @@ export default function FullFitnessTracker() {
               {/* TAB: HOME */}
               {activeTab === 'home' && (
                 <div className="animate-fade">
-                  <div className="px-6 pb-6 pt-[76px] bg-gradient-to-b from-gray-800 to-gray-900 rounded-b-3xl shadow-lg border-b border-gray-800">
+                  <div className="px-6 pb-6 pt-[76px] bg-gray-800 rounded-b-3xl border-b border-gray-800">
                     <div className="flex justify-between items-center mb-6 pr-16">
                       <div>
                         <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Welcome back,</p>
-                        <h1 className="text-2xl font-black text-white">{userName || 'Warrior'}</h1>
+                        <h1 className="text-2xl font-black text-white">{userName || 'You'}</h1>
                         <p className="text-[11px] font-bold mt-0.5" style={{ color: rankColor(myRankIdx) }}>Level {lvl.level} &bull; {rankName(myRankIdx)}</p>
                       </div>
                       <div className="bg-gray-950 px-3 py-1.5 rounded-xl border border-gray-800 flex items-center space-x-1.5">
-                        <Sparkles size={14} className="text-yellow-400 animate-pulse" />
-                        <span className="text-xs font-mono font-bold text-yellow-400">{currency}G</span>
+                        <Sparkles size={14} className="text-yellow-400" />
+                        <span className="text-xs font-mono font-bold text-yellow-400">{currency} chalk</span>
                       </div>
                     </div>
 
@@ -1123,7 +1017,7 @@ export default function FullFitnessTracker() {
                       <div className="relative w-24 h-24">
                         <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
                           <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#1f2937" strokeWidth="3" />
-                          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f43f5e" strokeWidth="3" strokeDasharray={`${dailyTargetPct}, 100`} style={{ transition: 'stroke-dasharray 0.6s ease-out' }} strokeLinecap="round" />
+                          <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e4572e" strokeWidth="3" strokeDasharray={`${dailyTargetPct}, 100`} style={{ transition: 'stroke-dasharray 0.6s ease-out' }} strokeLinecap="round" />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                           <span className="text-xl font-black">{dailyTargetPct}%</span>
@@ -1158,7 +1052,7 @@ export default function FullFitnessTracker() {
                     </div>
 
                     <button onClick={() => setActiveTab('workouts')} className={`w-full p-4 rounded-2xl font-black shadow-lg flex justify-between items-center group transition-colors ${
-                      allWorkoutsDone ? 'bg-gradient-to-r from-emerald-500 to-teal-600' : 'bg-gradient-to-r from-rose-500 to-purple-600'
+                      allWorkoutsDone ? 'bg-emerald-500' : 'bg-rose-500'
                     }`}>
                       <div className="text-left">
                         <span className="block text-xl">{allWorkoutsDone ? 'Workout Complete!' : 'Resume Workout'}</span>
@@ -1169,7 +1063,7 @@ export default function FullFitnessTracker() {
                       {allWorkoutsDone ? <Trophy size={24} /> : <ChevronRight size={24} className="group-hover:translate-x-1 transition-transform" />}
                     </button>
 
-                    <QuestsCard
+                    <GoalsCard
                       daily={dailyRows}
                       weekly={weeklyRows}
                       dailyReset={dailyResetIn(arenaNow)}
@@ -1197,7 +1091,7 @@ export default function FullFitnessTracker() {
                   <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-4 flex justify-between items-center overflow-x-auto gap-2">
                     {last7Days.map((day) => {
                       const label = WEEKDAY_LABELS[new Date(day.iso + 'T00:00:00').getDay()];
-                      const ringColor = day.status === 3 ? '#ef4444' : day.status === 1 ? '#3b82f6' : '#f43f5e';
+                      const ringColor = day.status === 3 ? '#ef4444' : day.status === 1 ? '#3b82f6' : '#e4572e';
                       return (
                         <button key={day.iso} onClick={() => setSelectedDay(day.iso)} className="flex flex-col items-center space-y-2 shrink-0">
                           <span className={`text-[10px] font-bold ${selectedDay === day.iso ? 'text-rose-400' : 'text-gray-500'}`}>{label}</span>
@@ -1228,7 +1122,7 @@ export default function FullFitnessTracker() {
                             className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all
                               ${day.status === 0 ? 'text-gray-600' : ''}
                               ${day.status === 1 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : ''}
-                              ${day.status === 2 ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.4)]' : ''}
+                              ${day.status === 2 ? 'bg-rose-500 text-white' : ''}
                               ${day.status === 3 ? 'bg-gray-900 border border-red-500/50 text-red-500' : ''}
                               ${day.status === 4 ? 'bg-gray-900 border border-dashed border-rose-400/70 text-rose-300' : ''}
                               ${selectedDay === day.iso ? 'ring-2 ring-offset-2 ring-offset-gray-800 ring-white/80' : ''}
@@ -1263,7 +1157,7 @@ export default function FullFitnessTracker() {
                             <circle cx="18" cy="18" r="15" fill="none" stroke="#27272a" strokeWidth="3.2" />
                             <circle cx="18" cy="18" r="10.8" fill="none" stroke="#27272a" strokeWidth="3.2" />
                             <circle cx="18" cy="18" r="6.6" fill="none" stroke="#27272a" strokeWidth="3.2" />
-                            <RingStat pct={selectedInfo.power} radius={15} color="#f43f5e" />
+                            <RingStat pct={selectedInfo.power} radius={15} color="#e4572e" />
                             <RingStat pct={selectedInfo.time} radius={10.8} color="#34d399" />
                             <RingStat pct={selectedInfo.discipline} radius={6.6} color="#38bdf8" />
                           </svg>
@@ -1274,21 +1168,21 @@ export default function FullFitnessTracker() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                            <span className="text-xs font-bold text-gray-300">Power</span>
+                            <span className="text-xs font-bold text-gray-300">Calories</span>
                           </div>
                           <span className="text-xs text-gray-400">{selectedInfo.power}% of goal</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                            <span className="text-xs font-bold text-gray-300">Time</span>
+                            <span className="text-xs font-bold text-gray-300">Minutes</span>
                           </div>
                           <span className="text-xs text-gray-400">{selectedInfo.time}% of goal</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
-                            <span className="text-xs font-bold text-gray-300">Discipline</span>
+                            <span className="text-xs font-bold text-gray-300">Overall</span>
                           </div>
                           <span className="text-xs text-gray-400">{selectedInfo.discipline}% of goal</span>
                         </div>
@@ -1300,7 +1194,7 @@ export default function FullFitnessTracker() {
                     <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Hourly Caloric Burn Intensity</h4>
                     <div className="h-16 flex items-end justify-between px-2 pt-2 border-b border-gray-800">
                       {[30, 15, 45, 80, 95, 40, 20, 65, 100, 35, 10, 5].map((val, i) => (
-                        <div key={i} className="w-2 rounded-t-sm transition-all duration-500 bg-gradient-to-t from-purple-600 to-rose-500" style={{ height: `${val}%` }} />
+                        <div key={i} className="w-2 rounded-t-sm transition-all duration-500 bg-rose-500" style={{ height: `${val}%` }} />
                       ))}
                     </div>
                     <div className="flex justify-between text-[9px] text-gray-500 mt-1 px-1">
@@ -1308,7 +1202,7 @@ export default function FullFitnessTracker() {
                       <span>12:00</span>
                       <span>18:00</span>
                     </div>
-                    <p className="text-[10px] text-gray-600 mt-2 italic">Illustrative hourly pattern — per-set timestamps aren't tracked yet.</p>
+                    <p className="text-[10px] text-gray-600 mt-2 italic">Illustrative hourly pattern. Per-set timestamps aren't tracked yet.</p>
                   </div>
                 </div>
               )}
@@ -1339,7 +1233,7 @@ export default function FullFitnessTracker() {
                         className={`w-full mb-6 py-4 rounded-2xl font-black tracking-wide flex items-center justify-center space-x-2 transition-transform ${
                           allWorkoutsDone
                             ? 'bg-gray-900 border border-gray-800 text-gray-500'
-                            : 'bg-gradient-to-r from-rose-500 to-purple-600 shadow-lg shadow-rose-500/20 active:scale-[0.98]'
+                            : 'bg-rose-500 shadow-lg active:scale-[0.98]'
                         }`}
                       >
                         {allWorkoutsDone ? (<><CheckCircle2 size={18} /><span>WORKOUT COMPLETE</span></>) : (
@@ -1410,30 +1304,22 @@ export default function FullFitnessTracker() {
                                     <img src={workout.poster} alt={workout.title} className="absolute w-full h-full object-cover" />
                                   )}
                                   
-                                  <div className="absolute inset-0 scan-overlay pointer-events-none" />
                                   <div
                                     className="absolute z-10 pointer-events-none select-none overflow-hidden flex items-center justify-center whitespace-nowrap"
                                     style={{
                                       left: '4%', top: '1.5%', width: '27%', height: '15.5%',
                                       borderRadius: '2.4cqw', gap: '1cqw',
-                                      background: 'linear-gradient(135deg, #0b0b12 0%, #1b1026 100%)',
-                                      boxShadow: '0 0 0 0.4cqw rgba(244,63,94,0.6), 0 0 4cqw rgba(168,85,247,0.45)',
+                                      background: '#1c1a18',
+                                      boxShadow: '0 0 0 0.4cqw #e4572e',
                                     }}
                                   >
-                                    <svg viewBox="0 0 24 24" style={{ width: '4.4cqw', height: '4.4cqw', filter: 'drop-shadow(0 0 1cqw rgba(244,63,94,0.8))' }} aria-hidden="true">
-                                      <defs>
-                                        <linearGradient id="myfitBolt" x1="0" y1="0" x2="1" y2="1">
-                                          <stop offset="0%" stopColor="#fb7185" />
-                                          <stop offset="100%" stopColor="#c084fc" />
-                                        </linearGradient>
-                                      </defs>
-                                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="url(#myfitBolt)" />
+                                    <svg viewBox="0 0 24 24" style={{ width: '4.4cqw', height: '4.4cqw'}} aria-hidden="true">
+                                      <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#e7e0d0" />
                                     </svg>
                                     <span className="font-black italic tracking-tight" style={{ fontSize: '4.8cqw', lineHeight: 1 }}>
                                       <span className="text-white">MY</span>
-                                      <span className="bg-gradient-to-r from-rose-400 to-purple-400 bg-clip-text text-transparent">FIT</span>
+                                      <span className="text-rose-400">FIT</span>
                                     </span>
-                                    <span className="absolute top-0 bottom-0 left-0 myfit-shine" />
                                   </div>
                                 </div>
 
@@ -1527,80 +1413,72 @@ export default function FullFitnessTracker() {
               {/* TAB: LEADERBOARD */}
               {activeTab === 'leaderboard' && (
                 <div className="p-6 animate-fade">
-                  <div className="flex justify-between items-center mb-6">
-                    <div>
-                      <h2 className="text-2xl font-black">Global Arena</h2>
-                      <p className="text-sm text-gray-400">Ranks refresh in {refreshIn(arenaNow)}</p>
-                    </div>
-                    <Trophy size={24} className="text-yellow-500 animate-bounce" />
+                  <div className="mb-4">
+                    <h2 className="text-2xl font-black">Leaderboard</h2>
+                    <p className="text-sm text-gray-400">Sample board &middot; updates in {refreshIn(arenaNow)}</p>
                   </div>
 
                   <div className="space-y-3">
-                    <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-3 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-yellow-400">Weekly prizes</p>
-                        <p className="text-[11px] text-gray-400">Top 3 when the week ends win {TOP3_GOLD[0]} / {TOP3_GOLD[1]} / {TOP3_GOLD[2]}G</p>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className="text-[10px] text-gray-500 font-mono">Ends in {weeklyResetIn(arenaNow)}</p>
-                        <p className="text-[10px] text-gray-500">Season {arenaNow.getFullYear()} ends in {daysBetween(todayIso, `${arenaNow.getFullYear() + 1}-01-01`)}d</p>
-                        {seasonXpNow <= 0 ? (                          <p className="text-[10px] text-gray-400">Earn XP to enter</p>
-                        ) : arena.results.length > 0 ? (
-                          <p className="text-[10px] font-bold text-gray-300">Last week: #{arena.results[arena.results.length - 1].place}{arena.results[arena.results.length - 1].gold > 0 ? ` +${arena.results[arena.results.length - 1].gold}G` : ''}</p>
-                        ) : null}
+                    <div className="rounded-lg border border-dashed border-gray-600 p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-stone-300">Sample data</p>
+                      <p className="text-[11px] text-gray-400 mt-1 leading-snug">The other ten names are made up. MyFit has no server yet, so they train on a fixed schedule and the board moves whether or not you open the app. Your row is the only real one.</p>
+                      <div className="flex justify-between text-[10px] text-gray-500 font-mono mt-2">
+                        <span>Ranks reset in {daysBetween(todayIso, `${arenaNow.getFullYear() + 1}-01-01`)} days</span>
+                        {seasonXpNow <= 0 && <span className="text-gray-400">Log a set to get on the board</span>}
                       </div>
                     </div>
-                    {board.map((warrior) => {
-                      const hasAura = warrior.isMe && purchasedItems.includes('item_3');
-                      const isExpanded = expandedProfile === warrior.key;
-                      const isVisible = warrior.isMe ? settings.leaderboardVisible : warrior.statsVisible;
-                      const dPower = warrior.isMe ? calorieProgress : warrior.power;
-                      const dTime = warrior.isMe ? minuteProgress : warrior.time;
-                      const dDiscipline = warrior.isMe ? dailyTargetPct : warrior.discipline;
-                      const dWeek = warrior.isMe ? last7Days.map((d) => d.power) : warrior.weekPattern;
+                    {board.map((entry) => {
+                      const hasAura = entry.isMe && purchasedItems.includes('item_3');
+                      const isExpanded = expandedProfile === entry.key;
+                      const isVisible = entry.isMe ? settings.leaderboardVisible : entry.statsVisible;
+                      const dPower = entry.isMe ? calorieProgress : entry.power;
+                      const dTime = entry.isMe ? minuteProgress : entry.time;
+                      const dDiscipline = entry.isMe ? dailyTargetPct : entry.discipline;
+                      const dWeek = entry.isMe ? last7Days.map((d) => d.power) : entry.weekPattern;
 
                       return (
                         <div 
-                          key={warrior.key}
-                          className={`rounded-2xl border transition-all overflow-hidden ${
-                            warrior.isMe 
+                          key={entry.key}
+                          className={`rounded-lg border transition-all overflow-hidden ${
+                            entry.isMe 
                               ? hasAura
-                                ? 'bg-gradient-to-r from-yellow-950/30 to-rose-950/30 border-yellow-500 shadow-md shadow-yellow-500/20'
-                                : 'bg-gradient-to-r from-rose-950/30 to-purple-950/30 border-rose-500 shadow-md shadow-rose-500/10' 
+                                ? 'bg-gray-800 border-stone-300'
+                                : 'bg-gray-800 border-rose-500'
                               : 'bg-gray-900 border-gray-800'
                           }`}
                         >
                           <button
-                            onClick={() => setExpandedProfile(isExpanded ? null : warrior.key)}
+                            onClick={() => setExpandedProfile(isExpanded ? null : entry.key)}
                             className="w-full p-4 flex items-center justify-between text-left"
                           >
                             <div className="flex items-center space-x-4">
                               <span className={`text-sm font-mono font-black w-5 text-center ${
-                                warrior.rank === 1 ? 'text-yellow-400 text-base' : warrior.rank === 2 ? 'text-gray-300' : warrior.rank === 3 ? 'text-amber-600' : 'text-gray-500'
+                                entry.rank === 1 ? 'text-yellow-400 text-base' : entry.rank === 2 ? 'text-gray-300' : entry.rank === 3 ? 'text-amber-600' : 'text-gray-500'
                               }`}>
-                                {warrior.rank > 0 ? `#${warrior.rank}` : '—'}
+                                {entry.rank > 0 ? `#${entry.rank}` : '—'}
                               </span>
-                              <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${warrior.avatarColor} flex items-center justify-center shadow-inner shrink-0`}>
-                                {warrior.isMe ? <AvatarGlyph config={avatarConfig} size={14} /> : <User size={14} className="text-white" />}
+                              <div className={`w-9 h-9 rounded-full ${entry.avatarColor} flex items-center justify-center shrink-0`}>
+                                {entry.isMe ? <AvatarGlyph config={avatarConfig} size={14} /> : <User size={14} className="text-white" />}
                               </div>
                               <div>
-                                <h4 className={`text-sm font-bold ${warrior.isMe ? 'text-rose-400' : 'text-gray-200'}`}>
-                                  {warrior.isMe ? (userName || 'Warrior') : warrior.name}{' '}
-                                  {warrior.isMe && <span className="text-[10px] font-mono text-purple-400 ml-1 border border-purple-500/30 px-1 py-0.5 rounded bg-purple-500/10">YOU</span>}
-                                  {hasAura && <Crown size={12} className="inline text-yellow-400 ml-1 -translate-y-0.5" />}
+                                <h4 className={`text-sm font-bold ${entry.isMe ? 'text-rose-400' : 'text-gray-200'}`}>
+                                  {entry.isMe ? (userName || 'You') : entry.name}{' '}
+                                  {!entry.isMe && <span className="text-[9px] uppercase tracking-wider text-gray-500 font-normal">sample</span>}
+                                  {entry.isMe && <span className="text-[10px] font-mono text-purple-400 ml-1 border border-purple-500/30 px-1 py-0.5 rounded bg-purple-500/10">YOU</span>}
+                                  {hasAura && <span className="font-black text-[9px] tracking-widest border border-stone-300 text-stone-200 px-1 py-0.5 ml-1 rounded-sm align-middle">MYFIT</span>}
                                 </h4>
                                 <p className="text-[10px] text-gray-500 flex items-center">
-                                  <Flame size={10} className="text-orange-500 mr-0.5" /> {warrior.isMe ? displayStreak : warrior.streak} Day Streak
+                                  <Flame size={10} className="text-orange-500 mr-0.5" /> {entry.isMe ? displayStreak : entry.streak} Day Streak
                                   <span className="mx-1.5 text-gray-700">&bull;</span>
-                                  <span className="font-bold" style={{ color: rankColor(warrior.isMe ? myRankIdx : rankIndex(warrior.xpNum)) }}>{rankName(warrior.isMe ? myRankIdx : rankIndex(warrior.xpNum))}</span>
+                                  <span className="font-bold" style={{ color: rankColor(entry.isMe ? myRankIdx : rankIndex(entry.xpNum)) }}>{rankName(entry.isMe ? myRankIdx : rankIndex(entry.xpNum))}</span>
                                 </p>
                               </div>
                             </div>
 
                             <div className="flex items-center space-x-2">
                               <div className="text-right">
-                                <span className="block text-xs font-mono font-black text-gray-200">{fmtXp(warrior.xpNum)}</span>
-                                <span className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">Power XP</span>
+                                <span className="block text-xs font-mono font-black text-gray-200">{fmtXp(entry.xpNum)}</span>
+                                <span className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">XP</span>
                               </div>
                               <ChevronDown size={16} className={`text-gray-500 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`} />
                             </div>
@@ -1616,16 +1494,16 @@ export default function FullFitnessTracker() {
                                         <circle cx="18" cy="18" r="15" fill="none" stroke="#27272a" strokeWidth="3" />
                                         <circle cx="18" cy="18" r="10.8" fill="none" stroke="#27272a" strokeWidth="3" />
                                         <circle cx="18" cy="18" r="6.6" fill="none" stroke="#27272a" strokeWidth="3" />
-                                        <RingStat pct={dPower} radius={15} color="#f43f5e" />
+                                        <RingStat pct={dPower} radius={15} color="#e4572e" />
                                         <RingStat pct={dTime} radius={10.8} color="#34d399" />
                                         <RingStat pct={dDiscipline} radius={6.6} color="#38bdf8" />
                                       </svg>
                                     </div>
                                     <div className="space-y-1.5">
-                                      <p className="text-xs font-bold text-gray-300">{warrior.isMe ? `Level ${lvl.level} ${rankName(myRankIdx)}` : warrior.title}</p>
-                                      <div className="flex items-center space-x-1.5 text-[10px] text-gray-500"><span className="w-2 h-2 rounded-full bg-rose-500" /><span>Power {dPower}%</span></div>
-                                      <div className="flex items-center space-x-1.5 text-[10px] text-gray-500"><span className="w-2 h-2 rounded-full bg-emerald-400" /><span>Time {dTime}%</span></div>
-                                      <div className="flex items-center space-x-1.5 text-[10px] text-gray-500"><span className="w-2 h-2 rounded-full bg-sky-400" /><span>Discipline {dDiscipline}%</span></div>
+                                      <p className="text-xs font-bold text-gray-300">{entry.isMe ? `Level ${lvl.level} ${rankName(myRankIdx)}` : entry.title}</p>
+                                      <div className="flex items-center space-x-1.5 text-[10px] text-gray-500"><span className="w-2 h-2 rounded-full bg-rose-500" /><span>Calories {dPower}%</span></div>
+                                      <div className="flex items-center space-x-1.5 text-[10px] text-gray-500"><span className="w-2 h-2 rounded-full bg-emerald-400" /><span>Minutes {dTime}%</span></div>
+                                      <div className="flex items-center space-x-1.5 text-[10px] text-gray-500"><span className="w-2 h-2 rounded-full bg-sky-400" /><span>Overall {dDiscipline}%</span></div>
                                     </div>
                                   </div>
 
@@ -1634,7 +1512,7 @@ export default function FullFitnessTracker() {
                                       <div key={i} className="w-6 h-6">
                                         <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
                                           <circle cx="18" cy="18" r="16" fill="none" stroke="#2a2a35" strokeWidth="4" />
-                                          <circle cx="18" cy="18" r="16" fill="none" stroke="#f43f5e" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${val}, 100`} />
+                                          <circle cx="18" cy="18" r="16" fill="none" stroke="#e4572e" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${val}, 100`} />
                                         </svg>
                                       </div>
                                     ))}
@@ -1642,7 +1520,7 @@ export default function FullFitnessTracker() {
 
                                   <div className="bg-gray-950/60 rounded-xl p-3 flex items-center space-x-2">
                                     <Trophy size={14} className="text-yellow-400 shrink-0" />
-                                    <p className="text-xs text-gray-300">{warrior.isMe ? (topAchievement(ach) ?? 'No achievements yet') : warrior.achievement}</p>
+                                    <p className="text-xs text-gray-300">{entry.isMe ? (topAchievement(ach) ?? 'No achievements yet') : entry.achievement}</p>
                                   </div>
                                 </div>
                               ) : (
@@ -1656,7 +1534,7 @@ export default function FullFitnessTracker() {
                                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                                     <Lock size={20} className="text-gray-500 mb-1" />
                                     <p className="text-xs font-bold text-gray-400">Can't View This Profile</p>
-                                    <p className="text-[10px] text-gray-600 mt-0.5 text-center px-6">This warrior has chosen to keep their stats private.</p>
+                                    <p className="text-[10px] text-gray-600 mt-0.5 text-center px-6">This person keeps their stats private.</p>
                                   </div>
                                 </div>
                               )}
@@ -1674,12 +1552,12 @@ export default function FullFitnessTracker() {
                 <div className="p-6 animate-fade">
                   <div className="flex justify-between items-center mb-6">
                     <div>
-                      <h2 className="text-2xl font-black">Armory Store</h2>
-                      <p className="text-sm text-gray-400">Trade hard-earned gold attributes</p>
+                      <h2 className="text-2xl font-black">Shop</h2>
+                      <p className="text-sm text-gray-400">Spend the chalk you get from sets and goals</p>
                     </div>
                     <div className="bg-gray-900 px-3 py-1.5 rounded-xl border border-gray-800 flex items-center space-x-1.5">
                       <Sparkles size={14} className="text-yellow-400" />
-                      <span className="text-sm font-mono font-black text-yellow-400">{currency}G</span>
+                      <span className="text-sm font-mono font-black text-yellow-400">{currency} chalk</span>
                     </div>
                   </div>
 
@@ -1724,11 +1602,11 @@ export default function FullFitnessTracker() {
                                 disabled={currency < price}
                                 className={`text-xs px-4 py-2 rounded-xl font-black shadow transition-all ${
                                   currency >= price 
-                                    ? 'bg-gradient-to-r from-yellow-500 to-amber-600 text-white hover:opacity-90 active:scale-95' 
+                                    ? 'bg-stone-100 text-stone-900 hover:bg-white active:scale-95' 
                                     : 'bg-gray-800 text-gray-600 cursor-not-allowed border border-gray-800'
                                 }`}
                               >
-                                {isShield ? 'Buy Shield' : 'Unlock'} For {price}G
+                                {isShield ? 'Buy a shield' : 'Buy'} for {price} chalk
                               </button>
                             )}
                           </div>
@@ -1743,7 +1621,7 @@ export default function FullFitnessTracker() {
               {activeTab === 'profile' && (
                 <div className="px-6 pb-6 pt-24 animate-fade">
                   <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-black">Commander Profile</h2>
+                    <h2 className="text-2xl font-black">Profile</h2>
                   </div>
 
                   <div className="flex bg-gray-800 rounded-xl p-1 mb-6" role="tablist">
@@ -1756,32 +1634,23 @@ export default function FullFitnessTracker() {
                         className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-center space-x-1.5 ${profileTab === id ? 'bg-gray-950 text-white shadow' : 'text-gray-500'}`}
                       >
                         <span>{label}</span>
-                        {id === 'achievements' && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">{countUnlocked(ach).total + countUnlocked(ach).seasonalTotal}</span>}
+                        {id === 'achievements' && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">{countEarned(ach)}</span>}
                       </button>
                     ))}
                   </div>
 
                   {profileTab === 'achievements' ? (
-                    <AchievementsView
-                      ach={ach}
-                      ctx={achCtx}
-                      year={nowDate.getFullYear()}
-                      month0={nowDate.getMonth()}
-                      tallies={streakState.tallies}
-                      startDate={startDate}
-                      seasons={seasons}
-                    />
+                    <AchievementsView ach={ach} ctx={achCtx} seasons={seasons} />
                   ) : (
                   <>
                   
                   <div className="bg-gray-800 p-5 rounded-2xl border border-gray-700 text-center relative overflow-hidden mb-6">
-                    <div className="absolute -right-4 -top-4 w-24 h-24 bg-purple-500/10 rounded-full blur-xl"></div>
                     <div className="relative w-20 h-20 mx-auto mb-3">
                       {purchasedItems.includes('item_2') && (
-                        <span className="absolute inset-[-3px] rounded-full bg-[conic-gradient(from_0deg,#f43f5e,#a855f7,#22d3ee,#f43f5e)] animate-spin" style={{ animationDuration: '3s' }} />
+                        <span className="absolute inset-[-3px] rounded-full bg-stone-200" />
                       )}
                       <div className={`absolute flex items-center justify-center rounded-full overflow-hidden ${
-                        purchasedItems.includes('item_2') ? 'inset-[3px]' : 'inset-0 border-4 border-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.4)]'
+                        purchasedItems.includes('item_2') ? 'inset-[3px]' : 'inset-0 border-4 border-purple-500'
                       }`}>
                         <AvatarGlyph config={avatarConfig} size={32} />
                       </div>
@@ -1789,7 +1658,7 @@ export default function FullFitnessTracker() {
                     <h3 className="text-xl font-bold">Level {lvl.level} <span style={{ color: rankColor(myRankIdx) }}>{rankName(myRankIdx)}</span></h3>
                     <p className="text-xs text-purple-400 font-medium mt-1">{lvl.maxed ? 'Max level reached' : `${fmtXp(lvl.need - lvl.into)} XP to level ${lvl.level + 1}`}</p>
                     <div className="w-full bg-gray-900 h-2 rounded-full mt-4 border border-gray-700 overflow-hidden" role="progressbar" aria-valuenow={Math.round(lvl.pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Level progress">
-                      <div className="bg-gradient-to-r from-rose-500 to-purple-500 h-full rounded-full transition-all duration-700" style={{ width: `${lvl.pct}%` }}></div>
+                      <div className="bg-rose-500 h-full rounded-full transition-all duration-700" style={{ width: `${lvl.pct}%` }}></div>
                     </div>
                     <div className="flex justify-between text-[10px] text-gray-500 font-mono mt-2">
                       <span>{fmtXp(totalXp)} XP total</span>
@@ -1961,7 +1830,7 @@ export default function FullFitnessTracker() {
                                   aria-label={WEEKDAY_NAMES[day]}
                                   aria-pressed={on}
                                   className={`w-9 h-9 rounded-full text-xs font-bold border transition-all ${
-                                    on ? 'bg-gradient-to-r from-rose-500 to-purple-600 border-transparent text-white' : locked ? 'border-gray-800 text-gray-700' : 'border-gray-700 text-gray-300 hover:border-gray-500'
+                                    on ? 'bg-rose-500 border-transparent text-white' : locked ? 'border-gray-800 text-gray-700' : 'border-gray-700 text-gray-300 hover:border-gray-500'
                                   }`}
                                 >
                                   {label}
@@ -2049,7 +1918,7 @@ export default function FullFitnessTracker() {
                             <Shield size={18} className="text-gray-400 shrink-0" />
                             <div>
                               <p className="text-sm font-medium text-gray-200">Show on Leaderboard</p>
-                              <p className="text-[11px] text-gray-500">Let other warriors see your rank</p>
+                              <p className="text-[11px] text-gray-500">Show your stats to other people on the leaderboard</p>
                             </div>
                           </div>
                           <Toggle checked={settings.leaderboardVisible} onChange={() => setSettings((s) => ({ ...s, leaderboardVisible: !s.leaderboardVisible }))} />
@@ -2062,7 +1931,7 @@ export default function FullFitnessTracker() {
                       <div className="bg-rose-950/10 rounded-2xl border border-rose-500/20 p-4 flex items-center justify-between">
                         <div>
                           <p className="text-sm font-medium text-gray-200">Reset Progress</p>
-                          <p className="text-[11px] text-gray-500">Clears gold, sets, and shop items.</p>
+                          <p className="text-[11px] text-gray-500">Clears chalk, sets and shop items.</p>
                         </div>
                         {/* ADDED CONFIRMATION MODAL LOGIC HERE */}
                         <button onClick={resetProgress} className="flex items-center space-x-1.5 text-xs font-bold text-rose-400 bg-rose-500/10 px-3 py-2 rounded-lg border border-rose-500/30 hover:bg-rose-500/20 transition-colors shrink-0 ml-3">
@@ -2077,16 +1946,17 @@ export default function FullFitnessTracker() {
               {/* TAB: ABOUT US */}
               {activeTab === 'about' && (
                 <div className="px-6 pb-6 pt-24 animate-fade">
-                  <h2 className="text-2xl font-black mb-6">About Us</h2>
+                  <h2 className="text-2xl font-black mb-6">About</h2>
 
                   <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 text-center mb-6">
                     <img src="/logo/myfit-symbol.svg" alt="MyFit" className="h-28 w-auto mx-auto mb-3" />
-                    <h3 className="text-lg font-black">MyFit <span className="text-gray-400 font-bold">FitnessTracker</span></h3>
+                    <h3 className="text-lg font-black">MyFit</h3>
+                    <p className="text-xs text-gray-400 mt-1">Bodyweight workout tracker</p>
                     <p className="text-xs text-gray-500 mt-1">Version 1.0.0</p>
                   </div>
 
                   <p className="text-sm text-gray-400 leading-relaxed mb-6">
-                    Built for warriors who'd rather grind XP than count reps in silence. Every set earns progress, every streak protects your rank, and every milestone unlocks something worth showing off.
+                    MyFit builds a plan from your max push-ups, walks you through the workout and keeps count of your streak. There are no accounts and no server: everything is saved in this browser, so clearing site data clears your progress.
                   </p>
 
                   <div className="space-y-3 mb-8">
@@ -2127,7 +1997,7 @@ export default function FullFitnessTracker() {
 
             </div>
 
-            {/* FLOATING TOP CONTROLS — fixed in place; everything else scrolls beneath them */}
+            {/* FLOATING TOP CONTROLS: fixed in place, everything else scrolls beneath them */}
             {(activeTab === 'settings' || activeTab === 'about' || activeTab === 'profile') && (
               <button
                 onClick={() => setActiveTab('home')}
@@ -2138,7 +2008,7 @@ export default function FullFitnessTracker() {
             )}
 
             {activeTab === 'home' && (
-              <img src="/logo/myfit-wordmark.svg" alt="MyFit" className="absolute top-7 left-6 z-30 h-9 w-auto pointer-events-none select-none drop-shadow-[0_0_10px_rgba(244,63,94,0.25)]" />
+              <img src="/logo/myfit-wordmark.svg" alt="MyFit" className="absolute top-7 left-6 z-30 h-9 w-auto pointer-events-none select-none" />
             )}
 
             {activeTab === 'home' && (
@@ -2147,10 +2017,10 @@ export default function FullFitnessTracker() {
                 className="absolute top-6 right-6 z-30 w-11 h-11 active:scale-95 transition-transform"
               >
                 {purchasedItems.includes('item_2') && (
-                  <span className="absolute inset-[-2px] rounded-full bg-[conic-gradient(from_0deg,#f43f5e,#a855f7,#22d3ee,#f43f5e)] animate-spin" style={{ animationDuration: '3s' }} />
+                  <span className="absolute inset-[-2px] rounded-full bg-stone-200" />
                 )}
                 <span className={`absolute flex items-center justify-center rounded-full overflow-hidden ${
-                  purchasedItems.includes('item_2') ? 'inset-[2px]' : 'inset-0 border-2 border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
+                  purchasedItems.includes('item_2') ? 'inset-[2px]' : 'inset-0 border-2 border-rose-500'
                 }`}>
                   <AvatarGlyph config={avatarConfig} size={18} />
                 </span>
@@ -2169,7 +2039,7 @@ export default function FullFitnessTracker() {
                 <span className="text-[9px] font-bold tracking-wider uppercase">Log</span>
               </button>
 
-              <button onClick={() => setActiveTab('workouts')} className={`p-4 rounded-full shadow-lg transform -translate-y-5 border-4 border-gray-900 transition-all ${activeTab === 'workouts' ? 'bg-gradient-to-r from-rose-400 to-purple-500 scale-110' : 'bg-gradient-to-r from-rose-600 to-purple-700'}`}>
+              <button onClick={() => setActiveTab('workouts')} className={`p-4 rounded-full transform -translate-y-5 border-4 border-gray-900 transition-all ${activeTab === 'workouts' ? 'bg-rose-400 scale-110' : 'bg-rose-600'}`}>
                 <Dumbbell size={20} className="text-white block" />
               </button>
 

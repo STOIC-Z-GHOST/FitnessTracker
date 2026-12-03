@@ -1,6 +1,6 @@
 // XP, levels and ranks.
 //   Level = lifetime XP (never resets, 0..100)
-//   Rank  = season XP (this year's XP; the yearly reset comes later)
+//   Rank  = season XP (this year's XP; the yearly reset is further down)
 
 export const XP_PER_SET = 10;
 export const XP_FULL_BONUS = 50;     // every set of the day done
@@ -34,13 +34,14 @@ export const levelProgress = (xp: number): LevelInfo => {
   return { level, into, need, pct: Math.min(100, (into / need) * 100), maxed: false };
 };
 
+// Rank names come from park-workout talk. Colours are paint on a wall, not jewels.
 export const RANKS = [
-  { name: 'Recruit',   min: 0,     color: '#9ca3af' },
-  { name: 'Warrior',   min: 2500,  color: '#34d399' },
-  { name: 'Gladiator', min: 8000,  color: '#60a5fa' },
-  { name: 'Champion',  min: 20000, color: '#fbbf24' },
-  { name: 'Overlord',  min: 40000, color: '#f43f5e' },
-  { name: 'Mythic',    min: 70000, color: '#c084fc' },
+  { name: 'Rookie',     min: 0,     color: '#a8a29e' },
+  { name: 'Regular',    min: 2500,  color: '#d6d3d1' },
+  { name: 'Park Local', min: 8000,  color: '#8fb3c9' },
+  { name: 'Bar Rat',    min: 20000, color: '#d98a5f' },
+  { name: 'Veteran',    min: 40000, color: '#e4572e' },
+  { name: 'Lifer',      min: 70000, color: '#f5f5f4' },
 ] as const;
 
 // -1 = unranked (no XP this season yet)
@@ -57,9 +58,6 @@ export const resetXp = (seasonXp: number) => {
   return idx < 0 ? 0 : RANKS[Math.max(0, idx - RANK_DROP)].min;
 };
 
-// Gold for the rank you finish a season with, and extra for the final top 3
-export const SEASON_RANK_GOLD = [50, 200, 500, 1200, 2500, 5000] as const; // Recruit .. Mythic
-export const SEASON_PODIUM_GOLD = [2000, 1200, 700] as const;
 
 export const rankName = (idx: number) => (idx < 0 ? 'Unranked' : RANKS[idx].name);
 export const rankColor = (idx: number) => (idx < 0 ? '#6b7280' : RANKS[idx].color);

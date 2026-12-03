@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { dayXp, xpForLevel, levelFromXp, levelProgress, rankIndex, rankName, rankProgress, MAX_LEVEL, RANKS, resetXp, RANK_DROP, SEASON_RANK_GOLD, SEASON_PODIUM_GOLD } from "../app/xp";
+import { dayXp, xpForLevel, levelFromXp, levelProgress, rankIndex, rankName, rankProgress, MAX_LEVEL, RANKS, resetXp, RANK_DROP } from "../app/xp";
 import { RIVALS, rivalXp, rivalXpBefore, refreshIn, epochDay } from "../app/rivals";
 let n = 0; const ok = (name: string, fn: () => void) => { fn(); n++; console.log("ok -", name); };
 ok("day XP: sets + full bonus + capped streak bonus (only when trained)", () => {
@@ -20,11 +20,11 @@ ok("level 20/40/60/80/100 pace at ~300 XP a day", () => {
 });
 ok("max level is capped", () => { assert.equal(levelFromXp(10 ** 9), MAX_LEVEL); assert.equal(levelProgress(10 ** 9).maxed, true); assert.equal(levelProgress(10 ** 9).pct, 100); });
 ok("level progress numbers", () => { const p = levelProgress(215 + 115); assert.deepEqual([p.level, p.into, p.need], [1, 115, 230]); assert.equal(Math.round(p.pct), 50); });
-ok("rank: unranked at 0 XP, Recruit after the first XP, thresholds respected", () => {
+ok("rank: unranked at 0 XP, Rookie after the first XP, thresholds respected", () => {
   assert.equal(rankIndex(0), -1); assert.equal(rankName(-1), "Unranked"); assert.equal(rankIndex(1), 0);
   assert.equal(rankIndex(2499), 0); assert.equal(rankIndex(2500), 1); assert.equal(rankIndex(70000), 5); assert.equal(rankIndex(10 ** 7), 5);
   assert.equal(RANKS.length, 6);
-  assert.deepEqual(rankProgress(2400), { idx: 0, nextName: "Warrior", toNext: 100 }); assert.deepEqual(rankProgress(99999), { idx: 5, nextName: null, toNext: 0 });
+  assert.deepEqual(rankProgress(2400), { idx: 0, nextName: "Regular", toNext: 100 }); assert.deepEqual(rankProgress(99999), { idx: 5, nextName: null, toNext: 0 });
 });
 const start = "2026-03-10";
 ok("rivals are deterministic and never lose XP over time", () => {
@@ -62,22 +62,21 @@ ok("refresh text counts down to the next 4-hour mark", () => {
   assert.equal(refreshIn(new Date(2026, 2, 10, 0, 0)), "4h 0m"); assert.equal(refreshIn(new Date(2026, 2, 10, 3, 30)), "0h 30m"); assert.equal(refreshIn(new Date(2026, 2, 10, 23, 59)), "0h 1m");
   assert.equal(epochDay("1970-01-02"), 1);
 });
-ok("yearly reset: everyone drops 3 ranks to that rank's XP floor, never below Recruit", () => {
+ok("yearly reset: everyone drops 3 ranks to that rank's XP floor, never below Rookie", () => {
   assert.equal(RANK_DROP, 3);
   assert.equal(resetXp(0), 0);            // unranked stays unranked
-  assert.equal(resetXp(100), 0);          // Recruit -> Recruit
-  assert.equal(resetXp(2500), 0);         // Warrior -> Recruit
-  assert.equal(resetXp(9000), 0);         // Gladiator -> Recruit
-  assert.equal(resetXp(20000), 0);        // Champion -> Recruit
-  assert.equal(resetXp(40000), 2500);     // Overlord -> Warrior
-  assert.equal(resetXp(70000), 8000);     // Mythic -> Gladiator
+  assert.equal(resetXp(100), 0);          // Rookie -> Rookie
+  assert.equal(resetXp(2500), 0);         // Regular -> Rookie
+  assert.equal(resetXp(9000), 0);         // Park Local -> Rookie
+  assert.equal(resetXp(20000), 0);        // Bar Rat -> Rookie
+  assert.equal(resetXp(40000), 2500);     // Veteran -> Regular
+  assert.equal(resetXp(70000), 8000);     // Lifer -> Park Local
   assert.equal(resetXp(10 ** 7), 8000);
-  assert.equal(SEASON_RANK_GOLD.length, RANKS.length); assert.deepEqual([...SEASON_PODIUM_GOLD], [2000, 1200, 700]);
 });
 ok("rivals reset on Jan 1 too, final standings use the pre-reset value", () => {
   const s = "2026-01-01"; const v = RIVALS[0];
   const finalXp = rivalXpBefore(v, s, "2027-01-01");
-  assert.ok(finalXp > 40000, "vanguard should be deep into the ranks by year end: " + finalXp);
+  assert.ok(finalXp > 40000, "the top sample rival should be deep into the ranks by year end: " + finalXp);
   const after = rivalXp(v, s, new Date(2027, 0, 1, 0, 0));
   assert.equal(after, resetXp(finalXp));
   assert.ok(rivalXp(v, s, new Date(2027, 0, 2, 12, 0)) >= after);

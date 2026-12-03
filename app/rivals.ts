@@ -1,5 +1,6 @@
-// Simulated rivals for the leaderboard. They "train" on a seeded schedule, so the board moves
-// every 4 hours even while the app is closed and needs no server. Same inputs -> same numbers.
+// SAMPLE leaderboard. There is no server, so these ten people are made up. They "train" on a seeded
+// schedule, so the board still moves every 4 hours while the app is closed. Same inputs, same numbers.
+// The UI says "sample" wherever they show up.
 
 import { todayStr } from './workoutPlan';
 import { resetXp } from './xp';
@@ -7,9 +8,9 @@ import { resetXp } from './xp';
 export interface Rival {
   id: string;
   name: string;
-  avatarColor: string;
-  title: string;
-  achievement: string;
+  avatarColor: string; // flat Tailwind background class
+  title: string;       // one-line bio
+  achievement: string; // one of the names in achievements.ts
   streak: number;
   head: number;        // XP they already have on your first day
   rate: number;        // average XP on a day they train
@@ -20,16 +21,16 @@ export interface Rival {
 }
 
 export const RIVALS: Rival[] = [
-  { id: 'vanguard',  name: 'Vanguard_Overlord', avatarColor: 'from-yellow-400 to-amber-600',  title: 'Overlord',          achievement: 'Iron Will — 120 Day Unbroken Streak', streak: 120, head: 13500, rate: 270, rest: 0.1, power: 92, time: 88, discipline: 95, weekPattern: [70, 85, 60, 95, 100, 80, 90], statsVisible: true },
-  { id: 'sleeper',   name: 'SleeperBuildPro',   avatarColor: 'from-purple-500 to-indigo-600', title: 'Sleeper Build',     achievement: 'Diamond Push-Up Mastery',            streak: 84,  head: 10200, rate: 255, rest: 0.12, power: 80, time: 75, discipline: 85, weekPattern: [60, 70, 90, 50, 80, 95, 70], statsVisible: true },
-  { id: 'calking',   name: 'CalisthenicsKing',  avatarColor: 'from-cyan-400 to-blue-600',     title: 'Calisthenics King', achievement: 'Hollow Body Specialist',             streak: 56,  head: 8400, rate: 235, rest: 0.12, power: 70, time: 65, discipline: 78, weekPattern: [50, 60, 70, 65, 80, 55, 75], statsVisible: true },
-  { id: 'hollow',    name: 'HollowBodyWarrior', avatarColor: 'from-emerald-400 to-teal-600',  title: 'Rising Star',       achievement: 'Most Improved Warrior',              streak: 19,  head: 5600, rate: 210, rest: 0.15, power: 55, time: 60, discipline: 50, weekPattern: [40, 55, 30, 60, 45, 50, 35], statsVisible: false },
-  { id: 'fiona',     name: 'IronPalmFiona',     avatarColor: 'from-pink-400 to-rose-600',     title: 'Iron Palm',         achievement: 'Perfect Week x12',                   streak: 33,  head: 3900, rate: 185, rest: 0.15, power: 62, time: 58, discipline: 70, weekPattern: [55, 65, 40, 70, 60, 75, 50], statsVisible: true },
-  { id: 'plankq',    name: 'PlankQueen',        avatarColor: 'from-sky-400 to-indigo-500',    title: 'Core Crusher',      achievement: 'Core of Steel — 90 min of planks',   streak: 21,  head: 2600, rate: 160, rest: 0.18, power: 48, time: 70, discipline: 66, weekPattern: [30, 50, 60, 45, 55, 40, 65], statsVisible: true },
-  { id: 'raven',     name: 'RingRaven',         avatarColor: 'from-fuchsia-400 to-purple-600', title: 'Rising Star',      achievement: 'Early Bird x30',                     streak: 12,  head: 1500, rate: 135, rest: 0.2, power: 44, time: 52, discipline: 58, weekPattern: [35, 40, 55, 30, 50, 45, 25], statsVisible: false },
-  { id: 'nova',      name: 'NovaPushups',       avatarColor: 'from-lime-400 to-green-600',    title: 'Night Owl',         achievement: 'Night Owl — 20 late sessions',       streak: 9,   head: 800,  rate: 110, rest: 0.22, power: 38, time: 40, discipline: 45, weekPattern: [20, 35, 45, 30, 25, 40, 30], statsVisible: true },
-  { id: 'danny',     name: 'DailyDanny',        avatarColor: 'from-orange-400 to-red-500',    title: 'Fresh Recruit',     achievement: 'First Full Workout',                 streak: 6,   head: 350,  rate: 90,  rest: 0.25, power: 30, time: 34, discipline: 40, weekPattern: [25, 30, 20, 35, 30, 15, 20], statsVisible: true },
-  { id: 'sam',       name: 'SoftStartSam',      avatarColor: 'from-slate-400 to-gray-600',    title: 'Just Started',      achievement: 'Day 1 Complete',                     streak: 3,   head: 120,  rate: 70,  rest: 0.3, power: 22, time: 25, discipline: 30, weekPattern: [15, 20, 10, 25, 0, 20, 10], statsVisible: false },
+  { id: 'marcus',  name: 'marcus_t',    avatarColor: 'bg-stone-600',  title: 'Trains at the park before work',      achievement: 'Triple Digits',   streak: 120, head: 13500, rate: 270, rest: 0.1,  power: 92, time: 88, discipline: 95, weekPattern: [70, 85, 60, 95, 100, 80, 90], statsVisible: true },
+  { id: 'priya',   name: 'Priya K',     avatarColor: 'bg-zinc-600',   title: 'Working on a clean pike push-up',     achievement: 'Thirty Days',     streak: 84,  head: 10200, rate: 255, rest: 0.12, power: 80, time: 75, discipline: 85, weekPattern: [60, 70, 90, 50, 80, 95, 70], statsVisible: true },
+  { id: 'dan',     name: 'dan_pullups', avatarColor: 'bg-neutral-600', title: 'Three sessions a week, no more',     achievement: 'Two Hundred',     streak: 56,  head: 8400,  rate: 235, rest: 0.12, power: 70, time: 65, discipline: 78, weekPattern: [50, 60, 70, 65, 80, 55, 75], statsVisible: true },
+  { id: 'lena',    name: 'Lena W.',     avatarColor: 'bg-stone-500',  title: 'Back after a year off',               achievement: 'Seven in a Row',  streak: 19,  head: 5600,  rate: 210, rest: 0.15, power: 55, time: 60, discipline: 50, weekPattern: [40, 55, 30, 60, 45, 50, 35], statsVisible: false },
+  { id: 'tomasz',  name: 'tomasz88',    avatarColor: 'bg-zinc-500',   title: 'Planks while the kettle boils',       achievement: 'Plank Tax',       streak: 33,  head: 3900,  rate: 185, rest: 0.15, power: 62, time: 58, discipline: 70, weekPattern: [55, 65, 40, 70, 60, 75, 50], statsVisible: true },
+  { id: 'ayo',     name: 'Ayo',         avatarColor: 'bg-neutral-500', title: 'Short sessions, every day',          achievement: 'Regular',         streak: 21,  head: 2600,  rate: 160, rest: 0.18, power: 48, time: 70, discipline: 66, weekPattern: [30, 50, 60, 45, 55, 40, 65], statsVisible: true },
+  { id: 'sofia',   name: 'sofia.r',     avatarColor: 'bg-stone-700',  title: 'Mornings only',                       achievement: 'Before the Pigeons', streak: 12, head: 1500, rate: 135, rest: 0.2,  power: 44, time: 52, discipline: 58, weekPattern: [35, 40, 55, 30, 50, 45, 25], statsVisible: false },
+  { id: 'jkim',    name: 'jkim',        avatarColor: 'bg-zinc-700',   title: 'Does it after the kids are asleep',   achievement: 'Last Light',      streak: 9,   head: 800,   rate: 110, rest: 0.22, power: 38, time: 40, discipline: 45, weekPattern: [20, 35, 45, 30, 25, 40, 30], statsVisible: true },
+  { id: 'mike',    name: 'Big Mike',    avatarColor: 'bg-neutral-700', title: 'Started in October',                 achievement: 'Every Last Set',  streak: 6,   head: 350,   rate: 90,  rest: 0.25, power: 30, time: 34, discipline: 40, weekPattern: [25, 30, 20, 35, 30, 15, 20], statsVisible: true },
+  { id: 'hana',    name: 'hana_t',      avatarColor: 'bg-stone-800',  title: 'Just getting going',                  achievement: 'First Day',       streak: 3,   head: 120,   rate: 70,  rest: 0.3,  power: 22, time: 25, discipline: 30, weekPattern: [15, 20, 10, 25, 0, 20, 10], statsVisible: false },
 ];
 
 // ---- small seeded random generator ----

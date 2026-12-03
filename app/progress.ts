@@ -1,19 +1,14 @@
-// Streaks, the daily login reward, and the per-day bookkeeping that achievements read from.
+// Streaks and the per-day bookkeeping that achievements read from.
 // Everything here is plain functions on plain data so it is easy to test.
 
-import { todayStr, daysBetween } from './workoutPlan';
+import { todayStr } from './workoutPlan';
 import { rankIndex, resetXp } from './xp';
 
 // A day counts as "trained" when at least this share of the day's sets is done.
 export const STREAK_MIN_FRACTION = 0.5;
 
 export const MAX_SHIELDS = 3;      // streak protections you can hold at once
-export const SHIELD_PRICE = 400;   // gold
-
-// Gold for day 1..7 of the login chain, then it loops (the chain count keeps growing)
-export const LOGIN_REWARDS = [20, 25, 30, 40, 50, 60, 100];
-export const rewardForChain = (chain: number) => LOGIN_REWARDS[(Math.max(1, chain) - 1) % LOGIN_REWARDS.length];
-export const chainDayIndex = (chain: number) => (Math.max(1, chain) - 1) % LOGIN_REWARDS.length; // 0..6
+export const SHIELD_PRICE = 400;   // chalk
 
 export const addDays = (iso: string, n: number) => {
   const d = new Date(iso + 'T00:00:00');
@@ -186,16 +181,6 @@ export function settleStreak(
   if (s.cursor < yesterday) s.cursor = yesterday;
 
   return { state: s, usedOn, lost, lostStreak, periods, weekEnds, seasonEnds };
-}
-
-// ---------- daily login reward ----------
-export interface LoginStatus { claimed: boolean; nextChain: number; reset: boolean }
-
-export function loginStatus(lastClaim: string, chain: number, today: string): LoginStatus {
-  if (lastClaim && lastClaim >= today) return { claimed: true, nextChain: chain, reset: false };
-  if (lastClaim && daysBetween(lastClaim, today) === 1) return { claimed: false, nextChain: chain + 1, reset: false };
-  // first ever claim, or at least one day was skipped -> back to day 1
-  return { claimed: false, nextChain: 1, reset: !!lastClaim && chain > 1 };
 }
 
 // next streak milestone for the progress bar on the home card

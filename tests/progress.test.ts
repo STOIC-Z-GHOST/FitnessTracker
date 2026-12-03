@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { settleStreak, seasonTotal, loginStatus, addDays, EMPTY_LIFETIME, rewardForChain, ProgressState, DayRecord } from '../app/progress';
+import { settleStreak, seasonTotal, addDays, EMPTY_LIFETIME, ProgressState, DayRecord } from '../app/progress';
 const mk = (cursor: string, extra: Partial<ProgressState> = {}): ProgressState => ({ streak: 0, best: 0, cursor, shields: 0, lifetime: { ...EMPTY_LIFETIME }, tallies: {}, seasonXp: {}, ...extra });
 const rec = (trained = true, more: Partial<DayRecord> = {}): DayRecord => ({ power: 100, time: 100, discipline: 100, trained, ...more });
 const D = '2026-03-02'; // Monday
@@ -91,12 +91,12 @@ ok('week ends are reported once, with season XP at that moment', () => {
 ok('season ends on Dec 31: final XP, rank drop and the new season base', () => {
   const h: Record<string, DayRecord> = { '2026-12-30': rec(true, { xp: 69000 }), '2026-12-31': rec(true, { xp: 1500 }), '2027-01-01': rec(true, { xp: 300 }) };
   const a = settleStreak(mk('2026-12-29'), '2027-01-02', [], h, '2026-12-29');
-  assert.deepEqual(a.seasonEnds, [{ year: 2026, finalXp: 70500, rank: 5 }]);          // Mythic
-  assert.equal(a.state.seasonBase!['2027'], 8000);                                    // drops to Gladiator
+  assert.deepEqual(a.seasonEnds, [{ year: 2026, finalXp: 70500, rank: 5 }]);          // Lifer
+  assert.equal(a.state.seasonBase!['2027'], 8000);                                    // drops to Park Local
   assert.equal(a.state.seasonXp['2027'], 300);
   const again = settleStreak(a.state, '2027-01-02', [], h, '2026-12-29'); assert.equal(again.seasonEnds.length, 0); assert.equal(again.state.seasonBase!['2027'], 8000);
 });
-ok('a lower rank drops to Recruit (base 0); an unranked user stays unranked; years with a base add up', () => {
+ok('a lower rank drops to Rookie (base 0); an unranked user stays unranked; years with a base add up', () => {
   const h: Record<string, DayRecord> = { '2026-12-31': rec(true, { xp: 9000 }) };
   const a = settleStreak(mk('2026-12-30'), '2027-01-02', [], h, '2026-12-30'); assert.deepEqual(a.seasonEnds, [{ year: 2026, finalXp: 9000, rank: 2 }]); assert.equal(a.state.seasonBase!['2027'], 0);
   const none = settleStreak(mk('2026-12-30'), '2027-01-02', [], {}, '2026-12-30'); assert.deepEqual(none.seasonEnds, [{ year: 2026, finalXp: 0, rank: -1 }]); assert.equal(none.state.seasonBase!['2027'], 0);
@@ -105,17 +105,11 @@ ok('a lower rank drops to Recruit (base 0); an unranked user stays unranked; yea
 ok('two seasons can end in one visit, and week ends use base + earned XP', () => {
   const h: Record<string, DayRecord> = { '2026-12-31': rec(true, { xp: 41000 }), '2027-12-31': rec(true, { xp: 100 }) };
   const a = settleStreak(mk('2026-12-30'), '2028-01-02', [], h, '2026-12-30');
-  assert.deepEqual(a.seasonEnds.map((e) => [e.year, e.finalXp, e.rank]), [[2026, 41000, 4], [2027, 2600, 1]]);   // Overlord -> base 2,500; then 2,500 + 100
+  assert.deepEqual(a.seasonEnds.map((e) => [e.year, e.finalXp, e.rank]), [[2026, 41000, 4], [2027, 2600, 1]]);   // Veteran -> base 2,500; then 2,500 + 100
   assert.equal(a.state.seasonBase!['2028'], 0);
   const wk = settleStreak(mk('2027-01-02'), '2027-01-11', [], { '2027-01-05': rec(true, { xp: 40 }) }, '2026-12-30');
   assert.equal(wk.weekEnds.find((w) => w.endIso === '2027-01-11')!.seasonXp, 40);
   const wk2 = settleStreak({ ...mk('2027-01-02'), seasonBase: { '2027': 8000 } }, '2027-01-11', [], { '2027-01-05': rec(true, { xp: 40 }) }, '2026-12-30');
   assert.equal(wk2.weekEnds.find((w) => w.endIso === '2027-01-11')!.seasonXp, 8040);
 });
-ok('login: first claim', () => assert.deepEqual(loginStatus('', 0, D), { claimed: false, nextChain: 1, reset: false }));
-ok('login: consecutive day continues the chain', () => assert.deepEqual(loginStatus(addDays(D, -1), 4, D), { claimed: false, nextChain: 5, reset: false }));
-ok('login: skipped a day resets to day 1', () => assert.deepEqual(loginStatus(addDays(D, -2), 6, D), { claimed: false, nextChain: 1, reset: true }));
-ok('login: already claimed today', () => assert.equal(loginStatus(D, 3, D).claimed, true));
-ok('login: clock moved backwards does not allow a re-claim', () => assert.equal(loginStatus(addDays(D, 5), 3, D).claimed, true));
-ok('login rewards loop every 7 days', () => { assert.equal(rewardForChain(1), 20); assert.equal(rewardForChain(7), 100); assert.equal(rewardForChain(8), 20); });
 console.log(`\n${n} checks passed`);

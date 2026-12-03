@@ -37,22 +37,22 @@ function VideoBadge() {
       style={{
         left: '4%', top: '1.5%', width: '27%', height: '15.5%',
         borderRadius: '2.4cqw', gap: '1cqw',
-        background: 'linear-gradient(135deg, #0b0b12 0%, #1b1026 100%)',
-        boxShadow: '0 0 0 0.4cqw rgba(244,63,94,0.6), 0 0 4cqw rgba(168,85,247,0.45)',
+        background: '#1c1a18',
+        boxShadow: '0 0 0 0.4cqw #e4572e',
       }}
     >
       <svg viewBox="0 0 24 24" style={{ width: '4.4cqw', height: '4.4cqw' }} aria-hidden="true">
         <defs>
           <linearGradient id="myfitBoltPlayer" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fb7185" />
-            <stop offset="100%" stopColor="#c084fc" />
+            <stop offset="0%" stopColor="#ea7a58" />
+            <stop offset="100%" stopColor="#c9b99a" />
           </linearGradient>
         </defs>
         <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="url(#myfitBoltPlayer)" />
       </svg>
       <span className="font-black italic tracking-tight" style={{ fontSize: '4.8cqw', lineHeight: 1 }}>
         <span className="text-white">MY</span>
-        <span className="bg-gradient-to-r from-rose-400 to-purple-400 bg-clip-text text-transparent">FIT</span>
+        <span className="text-rose-400">FIT</span>
       </span>
       <span className="absolute top-0 bottom-0 left-0 myfit-shine" />
     </div>
@@ -68,8 +68,8 @@ function Ring({ pct, children }: { pct: number; children: React.ReactNode }) {
       <svg viewBox="0 0 160 160" className="w-full h-full -rotate-90">
         <defs>
           <linearGradient id="ringGradPlayer" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#f43f5e" />
-            <stop offset="100%" stopColor="#a855f7" />
+            <stop offset="0%" stopColor="#e4572e" />
+            <stop offset="100%" stopColor="#b9a98c" />
           </linearGradient>
         </defs>
         <circle cx="80" cy="80" r={r} fill="none" stroke="#1f2937" strokeWidth="10" />
@@ -274,7 +274,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
         <div className="w-10" />
       </div>
       <div className="mx-5 h-1.5 rounded-full bg-gray-900 overflow-hidden shrink-0">
-        <div className="h-full bg-gradient-to-r from-rose-500 to-purple-600 transition-all duration-500" style={{ width: `${progressPct}%` }} />
+        <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: `${progressPct}%` }} />
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pt-4 pb-6 flex flex-col">
@@ -333,10 +333,10 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
             <div className="flex-1 flex flex-col justify-center py-5">
               {phase === 'ready' && (
                 <div className="text-center space-y-4">
-                  <p className="text-sm text-gray-400">Get into position, then tap start. Each rep plays once — follow the video.</p>
+                  <p className="text-sm text-gray-400">Get into position, then tap start. Each rep plays once. Follow the video.</p>
                   <button
                     onClick={handleStart}
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-purple-600 font-black tracking-wide shadow-lg shadow-rose-500/20 active:scale-[0.98] transition-transform"
+                    className="w-full py-4 rounded-2xl bg-rose-500 font-black tracking-wide shadow-lg active:scale-[0.98] transition-transform"
                   >
                     START SET
                   </button>
@@ -347,7 +347,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
                 <div className="text-center space-y-4">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Rep</p>
-                    <p className="text-6xl font-black leading-none bg-gradient-to-r from-rose-400 to-purple-400 bg-clip-text text-transparent">
+                    <p className="text-6xl font-black leading-none text-rose-400">
                       {Math.min(rep + 1, ex.target)}<span className="text-2xl text-gray-600"> / {ex.target}</span>
                     </p>
                   </div>
@@ -387,7 +387,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
                   <p className="text-sm text-gray-400">Set finished. Did you complete it? (+10G, +10 XP)</p>
                   <button
                     onClick={() => finishSet(true)}
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-purple-600 font-black tracking-wide shadow-lg shadow-rose-500/20 flex items-center justify-center space-x-2 active:scale-[0.98] transition-transform"
+                    className="w-full py-4 rounded-2xl bg-rose-500 font-black tracking-wide shadow-lg flex items-center justify-center space-x-2 active:scale-[0.98] transition-transform"
                   >
                     <Check size={20} />
                     <span>DONE (+10G)</span>
@@ -435,7 +435,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
                       <p className="text-sm text-gray-400">Rest as long as you need.</p>
                       <button
                         onClick={goNext}
-                        className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-purple-600 font-black tracking-wide active:scale-[0.98] transition-transform"
+                        className="w-full py-4 rounded-2xl bg-rose-500 font-black tracking-wide active:scale-[0.98] transition-transform"
                       >
                         START NEXT SET
                       </button>
@@ -449,7 +449,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
 
         {phase === 'done' && (
           <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 flex items-center justify-center shadow-lg shadow-rose-500/30">
+            <div className="w-20 h-20 rounded-full bg-rose-500 flex items-center justify-center shadow-lg">
               <Check size={40} />
             </div>
             <h2 className="text-2xl font-black">
@@ -462,7 +462,7 @@ export default function GuidedWorkout({ exercises, rounds, done, sound, vibratio
             </p>
             <button
               onClick={onClose}
-              className="w-full max-w-xs py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-purple-600 font-black tracking-wide"
+              className="w-full max-w-xs py-4 rounded-2xl bg-rose-500 font-black tracking-wide"
             >
               CLOSE
             </button>

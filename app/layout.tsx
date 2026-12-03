@@ -1,20 +1,26 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Barlow, Big_Shoulders_Stencil } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const stencil = Big_Shoulders_Stencil({
+  variable: "--font-stencil-face",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "MyFit | FitnessTracker",
-  description: "MyFit FitnessTracker - the RPG fitness experience. Gamify your calisthenics training, unlock ranks and protect your streak.",
+  title: "MyFit",
+  description: "Bodyweight workout tracker. Get a plan from your max push-ups, log your sets and keep a streak going.",
+  applicationName: "MyFit",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#151413",
 };
 
 export default function RootLayout({
@@ -23,10 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${barlow.variable} ${stencil.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

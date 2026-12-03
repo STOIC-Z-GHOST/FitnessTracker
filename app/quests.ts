@@ -40,17 +40,17 @@ export const DAILY_POOL: QuestDef[] = [
   { id: 'd-trained', kind: 'daily', group: 'easy', title: 'Show Up',      metric: 'trained', target: () => 1, desc: () => "Reach half of today's sets", unit: (n) => (n >= 1 ? 'Done' : 'Not yet'), xp: 30, gold: 10 },
   { id: 'd-minutes', kind: 'daily', group: 'easy', title: 'Time on Task', metric: 'minutes', target: (p) => Math.max(5, Math.round(p.plannedMinutes / 2)), desc: (t) => `Work out for ${t} minutes`, unit: mins, xp: 30, gold: 10 },
   { id: 'd-rounds',  kind: 'daily', group: 'hard', title: 'Round Trip',   metric: 'rounds',  target: (p) => Math.max(1, Math.min(2, p.setsPerExercise)), desc: (t) => `Complete ${t} full ${t === 1 ? 'round' : 'rounds'} (every exercise)`, unit: num, xp: 40, gold: 10 },
-  { id: 'd-reps',    kind: 'daily', group: 'hard', title: 'Rep Hunter',   metric: 'reps',    target: (p) => Math.max(10, 2 * p.repsPerRound), desc: (t) => `Do ${t} reps`, unit: num, xp: 35, gold: 10 },
+  { id: 'd-reps',    kind: 'daily', group: 'hard', title: 'Rep Count',   metric: 'reps',    target: (p) => Math.max(10, 2 * p.repsPerRound), desc: (t) => `Do ${t} reps`, unit: num, xp: 35, gold: 10 },
   { id: 'd-hold',    kind: 'daily', group: 'hard', title: 'Core Check',   metric: 'hold',    target: (p) => Math.max(30, 2 * p.plankSeconds), desc: (t) => `Hold planks for ${t} seconds in total`, unit: secs, xp: 25, gold: 10 },
   { id: 'd-full',    kind: 'daily', group: 'hard', title: 'Finish Line',  metric: 'full',    target: () => 1, desc: () => 'Finish every set today', unit: (n) => (n >= 1 ? 'Done' : 'Not yet'), xp: 60, gold: 20 },
 ];
 
 export const WEEKLY_POOL: QuestDef[] = [
   { id: 'w-days',    kind: 'weekly', title: 'Consistency',   metric: 'days',     target: (p) => Math.max(3, p.scheduledDays - 1), desc: (t) => `Train on ${t} days this week`, unit: num, xp: 150, gold: 60 },
-  { id: 'w-full',    kind: 'weekly', title: 'Beast Week',    metric: 'fullDays', target: (p) => Math.max(2, Math.floor(p.scheduledDays / 2)), desc: (t) => `Finish every set on ${t} days`, unit: num, xp: 150, gold: 60 },
-  { id: 'w-reps',    kind: 'weekly', title: 'Rep Storm',     metric: 'reps',     target: (p) => Math.max(3, Math.round(p.scheduledDays * 0.6)) * p.setsPerExercise * p.repsPerRound, desc: (t) => `Do ${t.toLocaleString()} reps this week`, unit: num, xp: 120, gold: 60 },
-  { id: 'w-hold',    kind: 'weekly', title: 'Iron Core',     metric: 'hold',     target: (p) => 2 * p.setsPerExercise * p.plankSeconds, desc: (t) => `Hold planks for ${Math.round(t / 60)} minutes in total`, unit: minsFromSec, xp: 100, gold: 60 },
-  { id: 'w-minutes', kind: 'weekly', title: 'Marathon Week', metric: 'minutes',  target: (p) => Math.max(10, Math.round(p.plannedMinutes * Math.max(2, Math.round(p.scheduledDays * 0.6)))), desc: (t) => `Work out for ${t} minutes this week`, unit: mins, xp: 120, gold: 60 },
+  { id: 'w-full',    kind: 'weekly', title: 'Full Days',    metric: 'fullDays', target: (p) => Math.max(2, Math.floor(p.scheduledDays / 2)), desc: (t) => `Finish every set on ${t} days`, unit: num, xp: 150, gold: 60 },
+  { id: 'w-reps',    kind: 'weekly', title: 'Weekly Reps',     metric: 'reps',     target: (p) => Math.max(3, Math.round(p.scheduledDays * 0.6)) * p.setsPerExercise * p.repsPerRound, desc: (t) => `Do ${t.toLocaleString()} reps this week`, unit: num, xp: 120, gold: 60 },
+  { id: 'w-hold',    kind: 'weekly', title: 'Weekly Planks',     metric: 'hold',     target: (p) => 2 * p.setsPerExercise * p.plankSeconds, desc: (t) => `Hold planks for ${Math.round(t / 60)} minutes in total`, unit: minsFromSec, xp: 100, gold: 60 },
+  { id: 'w-minutes', kind: 'weekly', title: 'Weekly Minutes', metric: 'minutes',  target: (p) => Math.max(10, Math.round(p.plannedMinutes * Math.max(2, Math.round(p.scheduledDays * 0.6)))), desc: (t) => `Work out for ${t} minutes this week`, unit: mins, xp: 120, gold: 60 },
 ];
 
 const shuffle = <T,>(arr: T[], rnd: () => number) => {

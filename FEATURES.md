@@ -1,83 +1,54 @@
-# MyFit: everything that was added
+# MyFit: what is in the app
 
-All progress is saved in the browser (`localStorage`, key `fittrack_save`). There is no backend, so streaks,
-XP and achievements are per device, and the leaderboard rivals are simulated. Old saved data is migrated automatically.
+Everything is saved in the browser (`localStorage`, key `fittrack_save`). There is no backend, so streaks, XP and achievements live on one device, and the leaderboard is made-up sample data. Old saves are migrated on load.
 
-Run it: `npm install` then `npm run dev`. Unit tests: `npx tsx tests/xp.test.ts` (also `progress`, `ach`, `quests`).
+Run it with `npm install` and `npm run dev`. Tests: `npx tsx tests/xp.test.ts` (also `progress`, `ach`, `quests`).
 
-## 1. Exercise videos and plank
-- Pike, diamond and wide push-up videos replace the two-image loop (`public/exercises/*.webm` + `.mp4` + `*-poster.webp`, about 50 KB each).
-- A "MyFit" corner badge scales with the video box and covers the generator watermark.
-- Plank Hold uses a still image (`public/exercises/plank-poster.webp`) with a countdown ring.
+## Look
+Concrete, chalk and one stencil-paint orange. The palette is defined once in `app/globals.css` (it replaces Tailwind's gray, rose, purple, yellow and amber). Headings use Big Shoulders Stencil, body text Barlow. No gradients or glows.
 
-## 2. Brand and logo
-- Files in `public/logo/`: `myfit-wordmark.svg` (MY bolt FIT), `myfit-symbol.svg` (bolt with MY/FIT cut out), `myfit-icon.svg`, `myfit-logo.svg`, `myfit-bolt.svg`.
-- Used on the welcome screen, login, home header and About. Favicon, `app/icon.svg` and `app/apple-icon.png` are set.
+## Workout
+- Pike, diamond and wide push-up videos (`public/exercises/*.webm` + `.mp4` + `*-poster.webp`). Plank is a still image with a countdown ring. A small "MyFit" badge covers the watermark on the videos.
+- Guided workout (Workouts tab): pike, diamond, wide, plank, repeated for each round. Resumes where you stopped. The video plays one rep at a time; tap Done after the last rep. Rest timer with pause, +10s and skip, a 3-2-1 beep, and sound, vibration and auto-rest settings. Keeps the screen on.
+- Plan (`app/workoutPlan.ts`): wide push-ups start at 10 reps, +5 for every extra 20 max push-ups (cap 50), never more than about 70% of your max. Pike and diamond are 20% lower. Plank hold is 30 s plus 10 s per 20 max, rounded to 5 s.
+- Training background changes it: Just starting = 3 sets, 20s/75s rest, reps x0.6. Some experience = 4 sets, 10s/45s, x0.85. Advanced = 5 sets, 10s/30s, x1.0.
+- Rest days: pick up to 2 weekdays in Settings. They never break the streak.
+- Level up: +2 sets per exercise every day, 2 days, 4 days or week (Settings), only after a finished workout, max 10 sets.
 
-## 3. Guided workout (Workouts tab -> Start Guided Workout)
-- Circuit order pike -> diamond -> wide -> plank, repeated for each round. Resumes where you stopped.
-- The video plays one rep at a time with a rep counter. After the last rep, tap **Done** (or "Couldn't finish").
-- Rest countdown with Pause, +10s and Skip, plus a 3-2-1 beep. Respects the sound, vibration and Auto Rest Timer settings.
-- Keeps the screen on. Plank is a timed hold.
+## Calendar
+Real month with correct weekdays. Red = trained, blue = rest day, dashed = today, red outline = missed. History is recorded from first use; earlier days show sample data.
 
-## 4. Personal plan (`app/workoutPlan.ts`)
-- Reps come from max push-ups: wide push-ups start at 10, +5 for every extra 20 (cap 50), capped at about 70% of your max.
-  Pike and diamond are 20% lower. Plank hold is 30 s + 10 s per 20 max, rounded to 5 s.
-- Training background changes the plan: Recruit = 3 sets, 20s/75s rest, reps x0.6. Skilled Gladiator = 4 sets, 10s/45s, x0.85.
-  Movement Overlord = 5 sets, 10s/30s, x1.0.
-- Onboarding order is Training Background then Max Push-ups (slider to 120+) with a live "starting plan" line.
+## Streaks and shields (`app/progress.ts`)
+- A day counts when 50% of its sets are done. Rest days neither break nor add to the streak.
+- Streak Shield (shop, 400 chalk, hold up to 3) is used automatically on a missed training day.
+- If a shield was used or the streak ended while you were away, a short notice shows once on the next visit. There is no daily claim screen.
 
-## 5. Schedule
-- Rest days: pick up to 2 weekdays in Settings. Rest days never break the streak.
-- Level Up: +2 sets per exercise every Daily / 2 / 4 / Weekly (choose in Settings), only after you finished a workout, max 10 sets.
-- Checked sets reset each day. If the app stays open past midnight it reloads for the new day.
+## XP, levels, ranks (`app/xp.ts`)
+- XP: 10 per set, +50 for a full day, +10 per streak day (max +100) on a trained day, plus goal XP.
+- Level 0 to 100 from lifetime XP (level n costs 200 + 15n).
+- Rank comes from this year's XP: Rookie 0, Regular 2,500, Park Local 8,000, Bar Rat 20,000, Veteran 40,000, Lifer 70,000.
+- On Dec 31 everyone drops three ranks to that rank's XP floor (never below Rookie). Level stays. Past years are listed under Profile > Achievements.
 
-## 6. Calendar
-- Real month with the correct weekdays. Red = trained, blue = rest day, dashed = today (not done yet), red outline = missed.
-- Today and the week strip are live. Real history is recorded from first use. Earlier days show sample data.
+## Goals (`app/quests.ts`, `app/GoalsCard.tsx`)
+3 daily goals (1 easy, 2 harder) and 3 weekly ones. Targets scale with your plan. Tap Claim when one is done: XP plus a little chalk. Nothing pops up.
 
-## 7. Tablets and short screens
-- The phone frame scales to fit the window (never taller than the screen) and is up to 1.35x on touch tablets.
+## Chalk and the shop
+Chalk is the one currency: 10 per set you log, plus goals. It buys the Streak Shield, the Chalk Ring around your avatar and the Stencil Tag on the leaderboard.
 
-## 8. Streak, daily reward and Streak Shield (`app/progress.ts`)
-- Daily login reward (pop-up): 20, 25, 30, 40, 50, 60, 100 gold, resets to day 1 if a day is skipped.
-- Workout streak: a day counts at 50% of its sets. Rest days neither break nor count.
-- Streak Shield (shop, 400 gold, hold up to 3) is used automatically on a missed training day. The old Streak Freeze converts to 1 shield.
+## Achievements (`app/achievements.ts`)
+Fifteen, each earned once: First Day, Every Last Set, Seven in a Row, Thirty Days, Triple Digits, Clean Week, Regular, Two Hundred, A Thousand Reps, Ten Thousand, Plank Tax, Before the Pigeons, Last Light, Close Call, Level 10. They pay nothing. A small strip appears at the top when one lands (or one line if several land together). That strip is the only pop-up in the app besides the away notice.
 
-## 9. Achievements (Profile -> Achievements tab, `app/achievements.ts`)
-- 10 tiered series with 7 tiers (Bronze, Silver, Gold, Platinum, Diamond, Ruby, Mythic): Unbroken (streak), Daily Devotion, Iron Habit (workouts),
-  Beast Mode (full workouts), Perfect Week, Rep Machine, Iron Clock (workout time, Mythic = 250 h), Core of Steel (plank), Podium Regular, Veteran.
-- Specials: Early Bird, Night Owl, Close Call, Podium Finish, Arena Champion, Season Survivor/Podium/Champion, rank and level badges.
-- Seasonal: a Beast badge for every month you finish all scheduled workouts (e.g. "March Beast"), plus yearly Marathon Year and Year of the Beast.
-- Gold rewards grow with the tier (25 to 1,000). Pop-ups unlock one at a time, or as one summary when many unlock together.
+## Leaderboard (`app/rivals.ts`)
+Ten made-up people plus you, labelled "sample" on the board and in each row. They gain XP on a seeded schedule every 4 hours, so the board moves while the app is closed. You show up once you have XP this year.
 
-## 10. XP, levels, ranks and the Arena (`app/xp.ts`, `app/rivals.ts`)
-- XP: 10 per set, +50 for a full workout, +10 per streak day (max +100) on a trained day, plus quest XP.
-- Level 0 to 100 from lifetime XP (level n costs 200 + 15n). Rank from this season's XP:
-  Recruit 0, Warrior 2,500, Gladiator 8,000, Champion 20,000, Overlord 40,000, Mythic 70,000. You start Unranked at level 0.
-- Leaderboard: 10 simulated rivals gain XP every 4 hours on a seeded schedule (they keep moving while the app is closed).
-  You enter the board at your first XP. A daily trainer reaches #1 in about 2.5 months.
-
-## 11. Quests (Home screen, `app/quests.ts`)
-- 3 daily (1 easy + 2 harder, reset at midnight) and 3 weekly (Consistency + 2, reset Monday). Targets scale with your plan.
-- Tap **Claim** when complete: daily 25-60 XP + 10-20 gold, weekly 100-150 XP + 60 gold. Quest XP counts for level, rank and the Arena.
-
-## 12. Prizes and rewards
-- Weekly Arena prizes: top 3 when the week ends get 300 / 200 / 100 gold. This is worked out even if the app was closed.
-- Level rewards: 300 / 600 / 1,000 / 1,500 / 3,000 gold at levels 20 / 40 / 60 / 80 / 100.
-- Rank achievements: one per rank (25 to 1,000 gold).
-
-## 13. Yearly reset (seasons = calendar years)
-- On Dec 31 everyone (you and the rivals) drops 3 ranks to that rank's XP floor (never below Recruit). Your level is unchanged.
-- Rewards are for the rank you finished with, before the drop: 50 / 200 / 500 / 1,200 / 2,500 / 5,000 gold (Recruit to Mythic).
-  The final top 3 also get 2,000 / 1,200 / 700 gold. Past seasons are listed under Achievements -> Seasons.
-
-## Where to tune things
+## Where to change things
 | What | File |
 |---|---|
 | Reps, sets, rest by level, level-up cap | `app/workoutPlan.ts` |
-| Streak rule, shield price/cap, login rewards | `app/progress.ts` |
-| XP values, level curve, rank thresholds, reset drop, season gold | `app/xp.ts` |
-| Rivals (names, head start, pace) | `app/rivals.ts` |
-| Quest pool and rewards | `app/quests.ts` |
-| Achievement tiers and gold | `app/achievements.ts` |
+| Streak rule, shield price and cap | `app/progress.ts` |
+| XP values, level curve, rank names and thresholds, yearly drop | `app/xp.ts` |
+| Sample people, head start, pace | `app/rivals.ts` |
+| Goals pool and rewards | `app/quests.ts` |
+| The 15 achievements and their jokes | `app/achievements.ts` |
+| Colours, fonts, headings | `app/globals.css`, `app/layout.tsx` |
+| Page title and description | `app/layout.tsx` |
