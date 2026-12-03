@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import GuidedWorkout, { PlayerExercise } from './GuidedWorkout';
 import AwayNotice, { DailyReport } from './AwayNotice';
+import ChalkPushup from './ChalkPushup';
 import AchievementsView, { AchievementPreview } from './AchievementsView';
 import AchievementToast, { ToastItem } from './AchievementToast';
 import { dayXp, levelProgress, rankIndex, rankName, rankColor, rankProgress, RANKS, fmtXp } from './xp';
@@ -778,6 +779,10 @@ export default function FullFitnessTracker() {
               <img src="/logo/myfit-symbol.svg" alt="" className="mx-auto h-28 w-auto" />
               <h1 className="text-5xl mt-5 text-stone-100">MyFit</h1>
               <p className="text-sm text-gray-400 mt-2">Bodyweight workout tracker</p>
+            </div>
+
+            <div className="flex-1 flex items-center justify-center px-2">
+              <ChalkPushup />
             </div>
 
             <div className="mb-6 space-y-6">
