@@ -38,7 +38,6 @@ import {
 } from 'lucide-react';
 import GuidedWorkout, { PlayerExercise } from './GuidedWorkout';
 import AwayNotice, { DailyReport } from './AwayNotice';
-import StencilAthlete from './StencilAthlete';
 import AchievementsView, { AchievementPreview } from './AchievementsView';
 import AchievementToast, { ToastItem } from './AchievementToast';
 import { dayXp, levelProgress, rankIndex, rankName, rankColor, rankProgress, RANKS, fmtXp } from './xp';
@@ -774,18 +773,19 @@ export default function FullFitnessTracker() {
         
         {/* VIEW 1: WELCOME SCREEN */}
         {currentView === 'welcome' && (
-          <div className="absolute inset-0 flex flex-col justify-between p-8 z-30 concrete">
-            <div className="text-center mt-10">
-              <img src="/logo/myfit-symbol.svg" alt="" className="mx-auto h-28 w-auto" />
-              <h1 className="text-5xl mt-5 text-stone-100">MyFit</h1>
-              <p className="text-sm text-gray-400 mt-2">Bodyweight workout tracker</p>
+          <div className="absolute inset-0 flex flex-col px-8 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] z-30 concrete overflow-y-auto">
+            <div className="text-center shrink-0">
+              <img src="/logo/myfit-symbol.svg" alt="" className="mx-auto h-20 w-auto" />
+              <h1 className="text-5xl mt-3 text-stone-100">MyFit</h1>
+              <p className="text-sm text-gray-400 mt-1">Bodyweight workout tracker</p>
             </div>
 
-            <div className="flex-1 flex items-center justify-center px-2">
-              <StencilAthlete />
+            {/* the picture takes whatever space is left, so the button never gets pushed off a short screen */}
+            <div className="flex-1 min-h-[96px] flex items-center justify-center py-3">
+              <img src="/logo/myfit-pose.webp" alt="" className="pose-breathe max-h-full max-w-full w-auto h-auto object-contain" />
             </div>
 
-            <div className="mb-6 space-y-6">
+            <div className="shrink-0 space-y-5">
               <p className="text-sm text-gray-300 leading-relaxed">Log your push-ups and planks, keep a streak going and watch the numbers climb. Everything is saved on this device.</p>
               <button onClick={() => setCurrentView('login')} className="w-full bg-stone-100 hover:bg-white text-stone-900 font-bold py-4 rounded-lg transition-colors active:scale-[0.98]">
                 Get started

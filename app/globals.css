@@ -99,10 +99,9 @@ h1, h2, h3 {
   background-size: 220px 220px;
 }
 
-/* A slow breath for the welcome figure. */
-.athlete-breathe {
-  transform-box: view-box;
-  transform-origin: 150px 334px;
+/* A slow breath for the welcome picture. */
+.pose-breathe {
+  transform-origin: 50% 100%;
   animation: breathe 4.5s ease-in-out infinite;
 }
 @keyframes breathe {
@@ -110,5 +109,5 @@ h1, h2, h3 {
   50% { transform: scale(1.012, 1.018); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .athlete-breathe { animation: none; }
+  .pose-breathe { animation: none; }
 }
