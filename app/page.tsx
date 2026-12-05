@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import GuidedWorkout, { PlayerExercise } from './GuidedWorkout';
 import AwayNotice, { DailyReport } from './AwayNotice';
+import InstallApp from './InstallApp';
 import AchievementsView, { AchievementPreview } from './AchievementsView';
 import AchievementToast, { ToastItem } from './AchievementToast';
 import { dayXp, levelProgress, rankIndex, rankName, rankColor, rankProgress, RANKS, fmtXp } from './xp';
@@ -1558,7 +1559,7 @@ export default function FullFitnessTracker() {
                   <div className="flex justify-between items-center mb-6">
                     <div>
                       <h2 className="text-2xl font-black">Shop</h2>
-                      <p className="text-sm text-gray-400">Spend the chalk you get from sets and goals</p>
+                      <p className="text-sm text-gray-400">Chalk is MyFit's coin. Earn it from sets and goals.</p>
                     </div>
                     <div className="bg-gray-900 px-3 py-1.5 rounded-xl border border-gray-800 flex items-center space-x-1.5">
                       <Sparkles size={14} className="text-yellow-400" />
@@ -1932,6 +1933,11 @@ export default function FullFitnessTracker() {
                     </div>
 
                     <div>
+                      <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">App</h4>
+                      <InstallApp />
+                    </div>
+
+                    <div>
                       <h4 className="text-xs font-bold text-rose-500 uppercase tracking-widest mb-3">Danger Zone</h4>
                       <div className="bg-rose-950/10 rounded-2xl border border-rose-500/20 p-4 flex items-center justify-between">
                         <div>
@@ -1963,6 +1969,16 @@ export default function FullFitnessTracker() {
                   <p className="text-sm text-gray-400 leading-relaxed mb-6">
                     MyFit builds a plan from your max push-ups, walks you through the workout and keeps count of your streak. There are no accounts and no server: everything is saved in this browser, so clearing site data clears your progress.
                   </p>
+
+                  <div className="bg-gray-800 rounded-2xl border border-gray-700 p-4 mb-6">
+                    <h4 className="text-xs font-bold text-rose-400 uppercase tracking-widest mb-2">What is chalk?</h4>
+                    <p className="text-sm text-gray-300 leading-relaxed">
+                      Chalk is MyFit's coin. You get 10 for every set you log, plus a little for finishing goals, and you spend it in the Shop on Streak Shields, the Chalk Ring and the Stencil Tag.
+                    </p>
+                    <p className="text-sm text-gray-400 leading-relaxed mt-2">
+                      Why chalk? It's what lifters rub on their hands before a set so the bar doesn't slip. It's the small thing every session runs on, and you use it up as you train, so it seemed a better fit than gold.
+                    </p>
+                  </div>
 
                   <div className="space-y-3 mb-8">
                     <div className="flex items-center justify-between bg-gray-900 rounded-xl border border-gray-800 p-4">

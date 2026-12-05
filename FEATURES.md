@@ -5,7 +5,10 @@ Everything is saved in the browser (`localStorage`, key `fittrack_save`). There 
 Run it with `npm install` and `npm run dev`. Tests: `npx tsx tests/xp.test.ts` (also `progress`, `ach`, `quests`).
 
 ## Look
-Concrete, chalk and one stencil-paint orange. The palette is defined once in `app/globals.css` (it replaces Tailwind's gray, rose, purple, yellow and amber). Headings use Big Shoulders Stencil, body text Barlow. No gradients or glows.
+Light concrete and chalk with one stencil-paint orange and dark ink for text. The palette is defined once in `app/globals.css`: it replaces Tailwind's colour scales, and the gray and stone scales run in reverse (gray-900 is the cream page, gray-800 a white card). Headings use Big Shoulders Stencil, body text Barlow. No gradients, glows or dark backgrounds.
+
+## Install as an app (PWA)
+`app/manifest.ts` (name, colours, standalone display), icons in `public/icons/`, and `public/sw.js`, registered by `app/RegisterSW.tsx` in production builds only. The service worker keeps the app shell and static files so it opens offline; exercise videos still need a connection. Settings > App has an Install button (Android/Chrome) and iPhone instructions (Share > Add to Home Screen). Bump `VERSION` in `sw.js` when you want everyone to drop old cached files.
 
 ## Workout
 - Pike, diamond and wide push-up videos (`public/exercises/*.webm` + `.mp4` + `*-poster.webp`). Plank is a still image with a countdown ring. A small "MyFit" badge covers the watermark on the videos.
@@ -33,7 +36,7 @@ Real month with correct weekdays. Red = trained, blue = rest day, dashed = today
 3 daily goals (1 easy, 2 harder) and 3 weekly ones. Targets scale with your plan. Tap Claim when one is done: XP plus a little chalk. Nothing pops up.
 
 ## Chalk and the shop
-Chalk is the one currency: 10 per set you log, plus goals. It buys the Streak Shield, the Chalk Ring around your avatar and the Stencil Tag on the leaderboard.
+Chalk is the one currency: 10 per set you log, plus goals. It is called chalk because lifters rub it on their hands before a set, so it is the small thing every session runs on. About explains this in the app. It buys the Streak Shield, the Chalk Ring around your avatar and the Stencil Tag on the leaderboard.
 
 ## Achievements (`app/achievements.ts`)
 Fifteen, each earned once: First Day, Every Last Set, Seven in a Row, Thirty Days, Triple Digits, Clean Week, Regular, Two Hundred, A Thousand Reps, Ten Thousand, Plank Tax, Before the Pigeons, Last Light, Close Call, Level 10. They pay nothing. A small strip appears at the top when one lands (or one line if several land together). That strip is the only pop-up in the app besides the away notice.
@@ -51,4 +54,5 @@ Ten made-up people plus you, labelled "sample" on the board and in each row. The
 | Goals pool and rewards | `app/quests.ts` |
 | The 15 achievements and their jokes | `app/achievements.ts` |
 | Colours, fonts, headings | `app/globals.css`, `app/layout.tsx` |
+| Install / offline behaviour | `app/manifest.ts`, `public/sw.js`, `app/InstallApp.tsx` |
 | Page title and description | `app/layout.tsx` |
